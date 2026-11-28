@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
+/* Digital theme shared with the mobile app: deep navy room lit by
+   neon cyan, cobalt and violet. Same palette as the CICS website. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --room: #060a18;
+  --panel: rgb(10 15 38 / 0.82);
+  --card: #0c1230;
+  --text: #e6eaff;
+  --muted: #959dc4;
+  --line: rgb(140 160 255 / 0.14);
+  --line-strong: rgb(140 160 255 / 0.26);
+  --cobalt: #3a5bff;
+  --cyan: #5ce1ff;
+  --violet: #8b5cf6;
+  --mint: #3ef0a6;
+  --rose: #ff5f7a;
+  --amber: #ffcc66;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-room: var(--room);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-cobalt: var(--cobalt);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-mint: var(--mint);
+  --color-rose: var(--rose);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-saira);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--room);
+  color: var(--text);
+  font-family: var(--font-saira), system-ui, sans-serif;
+}
+
+/* Grid floor with a cobalt bloom, fixed behind every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgb(58 91 255 / 0.22), transparent 70%),
+    radial-gradient(700px 500px at -10% 110%, rgb(139 92 246 / 0.18), transparent 70%),
+    linear-gradient(rgb(140 160 255 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgb(140 160 255 / 0.05) 1px, transparent 1px) 0 0 / 40px 40px;
+}
+
+::selection {
+  background: rgb(92 225 255 / 0.35);
+}
+
+/* Readouts: condensed, tracked, uppercase. */
+@utility readout {
+  font-family: var(--font-saira);
+  font-stretch: 80%;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility type-title {
+  font-stretch: 118%;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Glass panel with corner brackets, like a HUD frame. */
+@utility hud {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.85);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    border-color: rgb(92 225 255 / 0.55);
+  }
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid;
+    border-left: 2px solid;
+    border-top-left-radius: 10px;
+  }
+  &::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    border-bottom-right-radius: 10px;
+  }
 }

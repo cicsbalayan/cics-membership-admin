@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CICS Membership Admin
 
-## Getting Started
+**Private.** The CICS Student Council's admin console and the API behind the
+[CICS Membership app](https://github.com/cicsbalayan/cics-membership-app).
 
-First, run the development server:
+- **Admin console** (`/dashboard`): review applications, approve or reject them
+  with a note, browse active members, export them as CSV.
+- **Mobile API** (`/api/auth/*`, `/api/v1/membership`): sign-up, sign-in and
+  membership applications for the app.
+- **Member verification** (`/verify/<code>`): the page a digital ID's QR code
+  opens. Public, read-only, shows whether the member is active.
+
+Stack: Next.js 16 (App Router, Cache Components), Better Auth (email and
+password, admin roles, Expo support), Drizzle ORM, Neon Postgres.
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:migrate           # create the tables in Neon
+ADMIN_EMAIL=you@g.batstate-u.edu.ph ADMIN_PASSWORD='...' ADMIN_NAME='Your Name' \
+  npm run admin:create       # first council admin
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled connection string (`neonctl connection-string --pooled`) |
+| `BETTER_AUTH_SECRET` | Random secret, e.g. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | Public URL of this app. The mobile app calls it and member QR codes link to it |
+| `ALLOWED_EMAIL_DOMAIN` | Students must sign up with this domain (`g.batstate-u.edu.ph`). Empty allows any |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The schema is in `lib/db/schema.ts`. After changing it:
 
-## Learn More
+```bash
+npm run db:generate   # writes a migration to drizzle/
+npm run db:migrate    # applies it to DATABASE_URL
+```
 
-To learn more about Next.js, take a look at the following resources:
+A membership goes `pending` → `approved` or `rejected`. Approving assigns a
+member number (`CICS-2627-0001`) and a QR verify code. A rejected application
+can be fixed and resubmitted from the app; an approved one can be revoked.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deployed on Vercel. Set the four variables above in the Vercel project, with
+`BETTER_AUTH_URL` set to the production URL. The app repo's `API_URL` variable
+must point at the same URL.
