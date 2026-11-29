@@ -58,10 +58,11 @@ export function docsRequests(body: LetterBody) {
           marginTop: pt(MARGINS.top),
           marginBottom: pt(MARGINS.bottom),
           marginHeader: pt(LETTERHEAD.top),
+          marginFooter: pt(LETTERHEAD.footer.bottom),
           marginLeft: pt(MARGINS.left),
           marginRight: pt(MARGINS.right),
         },
-        fields: "pageSize,marginTop,marginBottom,marginLeft,marginRight,marginHeader",
+        fields: "pageSize,marginTop,marginBottom,marginLeft,marginRight,marginHeader,marginFooter",
       },
     },
     {

@@ -41,7 +41,7 @@ export function headerRequests(h: HeaderLayout, paper: Paper) {
   const out: object[] = []
 
   // 1. Under the table: contact line, rule, college line, then an empty 12 pt line.
-  const contact = ` ${LETTERHEAD.contact}\n`
+  const contact = `${LETTERHEAD.contact}\n`
   const college = ` ${LETTERHEAD.college}\n`
   const t = h.trailing
   const ruleAt = t + contact.length
@@ -52,6 +52,7 @@ export function headerRequests(h: HeaderLayout, paper: Paper) {
     text(t, t + after.length + 1, { ...font, fontSize: { magnitude: 11, unit: "PT" }, bold: false }, "weightedFontFamily,fontSize,bold"),
     paragraph(t, t + after.length + 1, { ...single, alignment: "START" }, `${singleFields},alignment`),
     text(collegeAt, collegeAt + college.length - 1, { bold: true }, "bold"),
+    paragraph(t, t + contact.length, { alignment: "CENTER" }, "alignment"),
     paragraph(ruleAt, ruleAt + 1, {
       borderBottom: { width: { magnitude: 1, unit: "PT" }, padding: { magnitude: 0, unit: "PT" }, dashStyle: "SOLID", color: black },
     }, "borderBottom"),
@@ -122,4 +123,33 @@ export function sealRequest(h: HeaderLayout, sealUrl: string) {
       objectSize: { width: pt(width * 0.92), height: pt(height * 0.92) },
     },
   }
+}
+
+/** The red BatStateU tagline as the Doc's footer (a fresh footer starts at index 0). */
+export function footerRequests(footerId: string) {
+  const { footer } = LETTERHEAD
+  const range = (end: number) => ({ segmentId: footerId, startIndex: 0, endIndex: end })
+  return [
+    { insertText: { location: { segmentId: footerId, index: 0 }, text: footer.text } },
+    {
+      updateTextStyle: {
+        range: range(footer.text.length),
+        textStyle: {
+          weightedFontFamily: { fontFamily: footer.font },
+          fontSize: { magnitude: footer.size, unit: "PT" },
+          bold: true,
+          italic: true,
+          foregroundColor: hex(footer.color),
+        },
+        fields: "weightedFontFamily,fontSize,bold,italic,foregroundColor",
+      },
+    },
+    {
+      updateParagraphStyle: {
+        range: range(footer.text.length + 1),
+        paragraphStyle: { alignment: "CENTER", spaceAbove: { magnitude: 0, unit: "PT" }, spaceBelow: { magnitude: 0, unit: "PT" } },
+        fields: "alignment,spaceAbove,spaceBelow",
+      },
+    },
+  ]
 }

@@ -24,8 +24,11 @@ export const PAPERS = {
 
 export type Paper = keyof typeof PAPERS
 
-/** Margins of the original Word letter, in mm: 1 in top and bottom, 0.875 in left, 1.118 in right. */
-export const MARGINS = { top: 25.4, right: 28.4, bottom: 25.4, left: 22.2 } as const
+/**
+ * Page margins in mm: 1 in on every side, as in the CICS deployment report,
+ * so the letterhead and the letter sit centred on the page.
+ */
+export const MARGINS = { top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 } as const
 
 export type LetterBody = {
   paper: Paper

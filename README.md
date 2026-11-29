@@ -154,15 +154,21 @@ console admins, the council officers, can reach it.
   is editable, Ctrl+B makes bold, Enter adds a paragraph or line, Backspace on
   an empty one removes it. Changes save on their own. Bold is stored as
   `**markup**`, never HTML.
-- **Letterhead**: every page carries the BatStateU letterhead from the CICS
-  capstone deployment report (seal, university lines, contact line, rule,
-  "College of Informatics and Computing Sciences"). Text and measurements live
-  in `lib/letters/letterhead.ts`; the seal is `public/letterhead/batstateu-seal.png`.
+- **Letterhead and tagline**: every page carries the BatStateU letterhead from
+  the CICS capstone deployment report (seal, university lines, contact line,
+  rule, "College of Informatics and Computing Sciences"), centred on the page
+  with 1 in margins, and the red "Leading Innovations, Transforming Lives,
+  Building the Nation" tagline at the foot (Century Gothic bold italic, as in
+  the council's Word letters). Text and measurements live in
+  `lib/letters/letterhead.ts`; the seal is `public/letterhead/batstateu-seal.png`.
+  Chrome and Edge print the tagline through an `@page` margin box; other
+  browsers get a fixed footer.
 - **Print** prints only the page, at the chosen paper size (Letter, A4, Folio,
   Legal), repeating the letterhead on every page. The editor warns when a
   letter runs past one page; "Approvers side by side" (the default for
   approval letters) saves room. **Save to Google Docs** writes a formatted Doc
-  with the letterhead as its header and updates the same Doc on later saves.
+  with the letterhead as its header and the tagline as its footer, and updates
+  the same Doc on later saves.
 - Names carry over: a new letter fills each empty name from the council's
   recent letters by position, e.g. "Adviser, CICS SC".
 

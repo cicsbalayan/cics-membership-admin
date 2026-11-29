@@ -1,5 +1,13 @@
+import { Montserrat } from "next/font/google"
+
 import { LETTERHEAD, type LetterheadLine } from "@/lib/letters/letterhead"
 import { MARGINS } from "@/lib/letters/model"
+
+/** Stand-in for Century Gothic on computers without it (it comes with Microsoft Office). */
+const taglineFallback = Montserrat({ subsets: ["latin"], weight: "700", style: "italic", variable: "--font-tagline" })
+
+/** The tagline's font stack, also used by the print footer in @page (see letter-editor). */
+export const TAGLINE_FONT = `"Century Gothic", CenturyGothic, "URW Gothic", "URW Gothic L", ${taglineFallback.style.fontFamily}, sans-serif`
 
 /**
  * The BatStateU letterhead at the top of the page. Printing repeats it on
@@ -35,10 +43,23 @@ export function Letterhead() {
           {line.text}
         </p>
       ))}
-      <p>&nbsp;{LETTERHEAD.contact}</p>
+      <p className="letter-head-center">{LETTERHEAD.contact}</p>
       <div className="letter-head-rule" />
       <p className="letter-head-college">&nbsp;{LETTERHEAD.college}</p>
       <div className="letter-head-gap" />
     </header>
+  )
+}
+
+/** The red BatStateU tagline at the bottom of the page; printing repeats it on every page. */
+export function LetterFooter() {
+  const { footer } = LETTERHEAD
+  return (
+    <footer
+      className={`letter-foot ${taglineFallback.variable}`}
+      style={{ fontSize: `${footer.size}pt`, color: footer.color, paddingBottom: `${footer.bottom}mm` }}
+    >
+      {footer.text}
+    </footer>
   )
 }

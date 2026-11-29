@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 
 import { Editable, focusField } from "@/components/letters/editable"
-import { Letterhead } from "@/components/letters/letterhead"
+import { LetterFooter, Letterhead } from "@/components/letters/letterhead"
 import "@/components/letters/letter.css"
 import { MARGINS, PAPERS, type LetterBody, type LetterSigner } from "@/lib/letters/model"
 import { cn } from "@/lib/utils"
@@ -24,9 +24,10 @@ function countPages(page: HTMLElement, paperHeight: number) {
   const head = page.querySelector<HTMLElement>(".letter-head")?.offsetHeight ?? 0
   const perPage = paperHeight * MM - head - MARGINS.bottom * MM
   if (perPage <= 0) return 1
-  const blocks = [...page.children].flatMap((el) =>
-    el.classList.contains("letter-signers") ? [...el.children] : el.classList.contains("letter-head") ? [] : [el]
-  ) as HTMLElement[]
+  const blocks = [...page.children].flatMap((el) => {
+    if (el.classList.contains("letter-signers")) return [...el.children]
+    return el.classList.contains("letter-head") || el.classList.contains("letter-foot") ? [] : [el]
+  }) as HTMLElement[]
   let shift = 0
   let end = 0
   for (const block of blocks) {
@@ -199,6 +200,7 @@ export function LetterPage({ body, onChange, pageRef, onPages }: Props) {
                 </div>
               ))}
             </div>
+            <LetterFooter />
           </article>
         </div>
       </div>

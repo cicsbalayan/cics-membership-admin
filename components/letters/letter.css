@@ -120,6 +120,22 @@
   height: 13.8pt;
 }
 
+/* BatStateU tagline: Century Gothic bold italic, red, centred at the foot
+ * of the page (inside the bottom margin). */
+.letter-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-family: "Century Gothic", CenturyGothic, "URW Gothic", "URW Gothic L", var(--font-tagline), sans-serif;
+  font-weight: bold;
+  font-style: italic;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
 /* Print copy: the letterhead sits in <thead> and the bottom margin in
  * <tfoot>, which browsers repeat on every printed page. */
 .letter-print-table {
@@ -195,6 +211,9 @@
   }
   .letter-remove {
     display: none !important;
+  }
+  .letter-foot {
+    position: fixed;
   }
   /* Break exactly between lines, as the page count in the editor assumes. */
   .letter-page p {

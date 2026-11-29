@@ -2,7 +2,7 @@ import "server-only"
 
 import { ComposioError, execute, type ComposioCreds } from "@/lib/integrations/composio"
 import { composioCreds } from "@/lib/integrations/store"
-import { headerRequests, sealRequest, type HeaderLayout } from "@/lib/letters/docs-header"
+import { footerRequests, headerRequests, sealRequest, type HeaderLayout } from "@/lib/letters/docs-header"
 import { docsRequests } from "@/lib/letters/docs-export"
 import { LETTERHEAD } from "@/lib/letters/letterhead"
 import type { LetterBody, Paper } from "@/lib/letters/model"
@@ -95,13 +95,18 @@ export async function downloadAsDocx(fileId: string, kind: DriveLetter["kind"]) 
 
 type Exec = (slug: string, args: Json) => Promise<Json>
 
-/** The end of a Doc's body and whether it has a header, or null when the Doc is gone. */
+/** The end of a Doc's body and whether it has the letterhead and tagline, or null when the Doc is gone. */
 async function inspectDoc(exec: Exec, docId: string) {
   try {
     const data = await exec("GOOGLEDOCS_GET_DOCUMENT_BY_ID", { id: docId })
     const content = find(find(data, "body"), "content") as Json[] | undefined
     const end = content?.[content.length - 1]?.endIndex
-    return typeof end === "number" ? { end, hasHeader: typeof find(data, "defaultHeaderId") === "string" } : null
+    if (typeof end !== "number") return null
+    return {
+      end,
+      hasHeader: typeof find(data, "defaultHeaderId") === "string",
+      hasFooter: typeof find(data, "defaultFooterId") === "string",
+    }
   } catch {
     return null
   }
@@ -113,6 +118,14 @@ function sealUrl() {
   const auth = process.env.BETTER_AUTH_URL
   const base = host ? `https://${host}` : auth?.startsWith("https://") ? auth : null
   return base ? new URL(LETTERHEAD.seal.src, base).toString() : null
+}
+
+/** Adds the red BatStateU tagline as the Doc's footer. */
+export async function addTagline(exec: Exec, docId: string) {
+  const update = (edit_docs: object[]) => exec("GOOGLEDOCS_UPDATE_EXISTING_DOCUMENT", { document_id: docId, edit_docs })
+  const footerId = find(find(await update([{ createFooter: { type: "DEFAULT" } }]), "createFooter"), "footerId")
+  if (typeof footerId !== "string") throw new ComposioError("Google Docs didn't create the footer.")
+  await update(footerRequests(footerId))
 }
 
 /** Adds the BatStateU letterhead as the Doc's header (see docs-header.ts). */
@@ -164,6 +177,7 @@ export async function saveToGoogleDocs(title: string, body: LetterBody, docId: s
   const clear = doc && doc.end > 2 ? [{ deleteContentRange: { range: { startIndex: 1, endIndex: doc.end - 1 } } }] : []
   await exec("GOOGLEDOCS_UPDATE_EXISTING_DOCUMENT", { document_id: id, edit_docs: [...clear, ...docsRequests(body)] })
   if (!doc?.hasHeader) await addLetterhead(exec, id, body.paper, sealUrl())
+  if (!doc?.hasFooter) await addTagline(exec, id)
   return id
 }
 

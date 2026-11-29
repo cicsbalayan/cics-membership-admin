@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react"
 
 import {
   deleteLetter,
@@ -10,14 +10,33 @@ import {
   saveToDocs,
 } from "@/app/dashboard/letters/actions"
 import { LetterPage } from "@/components/letters/letter-page"
+import { TAGLINE_FONT } from "@/components/letters/letterhead"
 import { ActionsPanel, DraftPanel, LayoutPanel } from "@/components/letters/letter-tools"
 import { Input } from "@/components/ui"
-import { LETTER_TITLE_MAX, PAPERS, type LetterBody } from "@/lib/letters/model"
+import { LETTERHEAD } from "@/lib/letters/letterhead"
+import { LETTER_TITLE_MAX, MARGINS, PAPERS, type LetterBody } from "@/lib/letters/model"
 import { cn } from "@/lib/utils"
 
 export type EditorLetter = { id: string; title: string; body: LetterBody; brief: string; docUrl: string | null }
 
 type SaveState = "saved" | "dirty" | "saving" | { error: string }
+
+/**
+ * Chrome and Edge (131+) print @page margin boxes, the reliable way to put the
+ * tagline at the foot of every page. Other browsers get a fixed footer instead.
+ */
+const noSubscribe = () => () => {}
+const hasMarginBoxes = () => /(Chrome|Chromium|Edg)\//.test(navigator.userAgent)
+
+function pageStyle(paper: (typeof PAPERS)[keyof typeof PAPERS], marginBoxes: boolean) {
+  const size = `size: ${paper.width}mm ${paper.height}mm;`
+  // Side and top margins come from the print table, so the letterhead can reach into them.
+  if (!marginBoxes) return `@page { ${size} margin: 0; }`
+  const f = LETTERHEAD.footer
+  return `@page { ${size} margin: 0 0 ${MARGINS.bottom}mm 0;
+    @bottom-center { content: ${JSON.stringify(f.text)}; font-family: ${TAGLINE_FONT}; font-size: ${f.size}pt;
+      font-weight: bold; font-style: italic; color: ${f.color}; vertical-align: bottom; padding-bottom: ${f.bottom}mm; } }`
+}
 
 export function LetterEditor({
   letter,
@@ -47,6 +66,7 @@ export function LetterEditor({
   const pageRef = useRef<HTMLElement>(null)
   const loaded = useRef(true)
   const onPages = useCallback((n: number) => setPages(n), [])
+  const marginBoxes = useSyncExternalStore(noSubscribe, hasMarginBoxes, () => false)
 
   // Autosave shortly after the last change, like the certificate system.
   useEffect(() => {
@@ -82,7 +102,9 @@ export function LetterEditor({
       copy.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"))
       copy.querySelectorAll("button").forEach((el) => el.remove())
       const head = copy.querySelector(".letter-head")
+      const foot = copy.querySelector(".letter-foot")
       head?.remove()
+      foot?.remove()
       const cell = (parent: HTMLElement, tag: "thead" | "tbody" | "tfoot", children: Node[]) => {
         const section = parent.appendChild(document.createElement(tag))
         section.appendChild(document.createElement("tr")).appendChild(document.createElement("td")).append(...children)
@@ -91,8 +113,15 @@ export function LetterEditor({
       table.className = "letter-print-table"
       cell(table, "thead", head ? [head] : [])
       cell(table, "tbody", [...copy.childNodes])
-      cell(table, "tfoot", [])
-      copy.replaceChildren(table)
+      if (marginBoxes) {
+        // The @page bottom margin and its tagline repeat on every page by themselves.
+        copy.replaceChildren(table)
+      } else {
+        // An empty <tfoot> keeps the bottom margin; the tagline is fixed to the page
+        // bottom (a repeated <tfoot> would sit right under the text on the last page).
+        cell(table, "tfoot", [])
+        copy.replaceChildren(table, ...(foot ? [foot] : []))
+      }
       const holder = document.createElement("div")
       holder.id = "letter-print"
       holder.append(copy)
@@ -105,11 +134,10 @@ export function LetterEditor({
       window.removeEventListener("afterprint", after)
       after()
     }
-  }, [])
+  }, [marginBoxes])
 
   const paper = PAPERS[body.paper]
-  // Margins come from the print table, so the letterhead can reach into the top margin.
-  const pageCss = `@page { size: ${paper.width}mm ${paper.height}mm; margin: 0; }`
+  const pageCss = pageStyle(paper, marginBoxes)
 
   function draft() {
     setNotice(null)

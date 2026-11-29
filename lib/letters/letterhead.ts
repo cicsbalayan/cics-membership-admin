@@ -19,7 +19,16 @@ export const LETTERHEAD = {
     { text: "Caloocan, Balayan, Batangas, Philippines 4213", bold: true },
     { text: "Tel Nos.: (+63 43) 980-0385 local 6105" },
   ] satisfies LetterheadLine[],
-  /** Left-aligned under the centred lines, then a 1 pt rule. */
+  /** Centred under the lines, then a 1 pt rule. */
   contact: "E-mail Address: cics.balayan@g.batstate-u.edu.ph | Website Address: http://www.batstate-u.edu.ph",
   college: "College of Informatics and Computing Sciences",
+  /** The BatStateU tagline at the foot of every page, as in the council's Word letters. */
+  footer: {
+    text: "Leading Innovations, Transforming Lives, Building the Nation",
+    font: "Century Gothic",
+    size: 12,
+    color: "#d2363b",
+    /** From the page's bottom edge to the bottom of the line. */
+    bottom: 8,
+  },
 } as const
