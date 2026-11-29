@@ -4,7 +4,14 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { ReviewPanel } from "@/components/review-panel"
-import { Hud, PageHeader, Readout, Skeleton, StatusBadge } from "@/components/ui"
+import {
+  Hud,
+  PageHeader,
+  Readout,
+  Skeleton,
+  StatusBadge,
+  buttonStyles,
+} from "@/components/ui"
 import { getMembership } from "@/lib/admin-data"
 import { verifyUrl } from "@/lib/membership"
 import { requireAdmin } from "@/lib/session"
@@ -54,7 +61,15 @@ async function Application({
   return (
     <>
       <PageHeader kicker={m.memberNo ?? "Application"} title={m.fullName}>
-        <StatusBadge status={m.status} />
+        <div className="flex items-center gap-3">
+          <StatusBadge status={m.status} />
+          <Link
+            href={`/dashboard/notifications?to=${m.userId}`}
+            className={buttonStyles.outline}
+          >
+            Notify student
+          </Link>
+        </div>
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">

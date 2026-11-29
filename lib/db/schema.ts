@@ -4,6 +4,7 @@ import {
   pgEnum,
   pgSequence,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -146,3 +147,80 @@ export const membership = pgTable(
 
 export type Membership = typeof membership.$inferSelect
 export type MembershipStatus = (typeof membershipStatus.enumValues)[number]
+
+/* ------------------------------------------------------------------ */
+/* Notifications: announcements and updates from the council           */
+/* ------------------------------------------------------------------ */
+
+/** "membership" is sent automatically when an application is reviewed. */
+export const notificationKind = pgEnum("notification_kind", [
+  "announcement",
+  "update",
+  "membership",
+])
+
+/**
+ * Who sees it. "everyone" and "members" are evaluated when the app reads its
+ * feed, so a student approved later still sees earlier member announcements.
+ * "direct" goes only to the users in notification_recipient.
+ */
+export const notificationAudience = pgEnum("notification_audience", [
+  "everyone",
+  "members",
+  "direct",
+])
+
+export const notification = pgTable(
+  "notification",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    kind: notificationKind("kind").notNull().default("announcement"),
+    audience: notificationAudience("audience").notNull(),
+    sentBy: text("sent_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("notification_created_idx").on(t.createdAt)]
+)
+
+/** Recipients of a "direct" notification. */
+export const notificationRecipient = pgTable(
+  "notification_recipient",
+  {
+    notificationId: uuid("notification_id")
+      .notNull()
+      .references(() => notification.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.notificationId, t.userId] }),
+    index("notification_recipient_user_idx").on(t.userId),
+  ]
+)
+
+/** One row per notification a student has opened in the app. */
+export const notificationRead = pgTable(
+  "notification_read",
+  {
+    notificationId: uuid("notification_id")
+      .notNull()
+      .references(() => notification.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.notificationId, t.userId] }),
+    index("notification_read_user_idx").on(t.userId),
+  ]
+)
+
+export type Notification = typeof notification.$inferSelect
+export type NotificationKind = (typeof notificationKind.enumValues)[number]
+export type NotificationAudience = (typeof notificationAudience.enumValues)[number]

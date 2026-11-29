@@ -1,12 +1,13 @@
 # CICS Membership Admin
 
-**Private.** The CICS Student Council's admin console and the API behind the
+The CICS Student Council's admin console and the API behind the
 [CICS Membership app](https://github.com/cicsbalayan/cics-membership-app).
 
 - **Admin console** (`/dashboard`): review applications, approve or reject them
-  with a note, browse active members, export them as CSV.
-- **Mobile API** (`/api/auth/*`, `/api/v1/membership`): sign-up, sign-in and
-  membership applications for the app.
+  with a note, browse active members, export them as CSV, and send
+  notifications to the app.
+- **Mobile API** (`/api/auth/*`, `/api/v1/*`): sign-up, sign-in, membership
+  applications and the notification inbox for the app.
 - **Member verification** (`/verify/<code>`): the page a digital ID's QR code
   opens. Public, read-only, shows whether the member is active.
 
@@ -43,6 +44,29 @@ npm run db:migrate    # applies it to DATABASE_URL
 A membership goes `pending` → `approved` or `rejected`. Approving assigns a
 member number (`CICS-2627-0001`) and a QR verify code. A rejected application
 can be fixed and resubmitted from the app; an approved one can be revoked.
+
+## Notifications
+
+`/dashboard/notifications` sends an announcement or update to **everyone**
+with an account, to **active members**, or to **specific students** (search by
+name, SR code, email or member number). An application's page has a **Notify
+student** button that opens the form with that student picked. Students also
+get an automatic notification when their application is approved, rejected or
+revoked. Deleting a sent notification removes it from every inbox.
+
+"Everyone" and "Active members" are worked out when the app reads its inbox,
+so students who join later still see them. The app has no push service; it
+polls:
+
+| Endpoint | Auth | What it returns |
+| --- | --- | --- |
+| `GET /api/v1/notifications` | student session | newest 50 notifications and the unread count |
+| `POST /api/v1/notifications/read` | student session | marks `{ ids }` or `{ all: true }` read |
+| `GET /api/v1/notifications/stamp` | public | `{ latest }`, time of the newest notification |
+
+The stamp is prerendered and cached (tag `notifications`, refreshed when one is
+sent or deleted, at most hourly otherwise), so the phones' background checks
+don't wake the Neon database. They only fetch their inbox when it changes.
 
 ## Deploy
 

@@ -9,6 +9,7 @@ const items = [
   { href: "/dashboard", label: "Overview", code: "01" },
   { href: "/dashboard/applications", label: "Applications", code: "02" },
   { href: "/dashboard/members", label: "Members", code: "03" },
+  { href: "/dashboard/notifications", label: "Notifications", code: "04" },
 ] as const
 
 /** Reads the URL, so render it inside <Suspense> with <NavList /> as fallback. */
