@@ -46,6 +46,15 @@ can be fixed and resubmitted from the app; an approved one can be revoked.
 
 ## Deploy
 
-Deployed on Vercel. Set the four variables above in the Vercel project, with
-`BETTER_AUTH_URL` set to the production URL. The app repo's `API_URL` variable
-must point at the same URL.
+Production: https://cics-membership-admin.vercel.app (Vercel project
+`cics-membership-admin`). Deploys go through the Vercel CLI:
+
+```bash
+vercel link --project cics-membership-admin   # once per machine
+vercel deploy --prod
+```
+
+The four variables above are set on the project's Production environment, with
+`BETTER_AUTH_URL` set to the production URL. `vercel.json` pins functions to
+`sin1` (Singapore), next to the Neon database in `aws-ap-southeast-1`. The app
+repo's `API_URL` variable must point at the same URL.
