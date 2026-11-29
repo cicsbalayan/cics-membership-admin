@@ -5,7 +5,8 @@ The CICS Student Council's admin console and the API behind the
 
 - **Admin console** (`/dashboard`): review applications, approve or reject them
   with a note, browse active members, export them as CSV, send
-  notifications to the app, run member services, and flip feature flags.
+  notifications to the app, run member services, flip feature flags, and
+  write council letters.
 - **Mobile API** (`/api/auth/*`, `/api/v1/*`): sign-up, sign-in, membership
   applications, the notification inbox, services and the app's switches.
 - **Member verification** (`/verify/<code>`): the page a digital ID's QR code
@@ -135,6 +136,49 @@ every two minutes. Like the notification stamp, it's prerendered and cached
 (tag `flags`), and flipping a switch refreshes it at once. A missing
 `feature_flag` row means the switch is on. Every console page shows a banner
 while any switch is off.
+
+## Letters
+
+`/dashboard/letters` makes printable council letters in the format of the
+council's Request for Approval letters (Times New Roman 11 pt, the Word
+letter's margins, signature space left blank for signing by hand). Only
+console admins, the council officers, can reach it.
+
+- **Start** from a preset (request for approval, request, invitation, excuse,
+  blank) or **import** an old Word file or Google Doc from Drive. Gemini sorts
+  the imported text into the format word for word.
+- **Draft with Gemini** from a short brief. It rewrites the recipient and the
+  body in the council's house style; signature blocks stay. Undo puts the
+  previous text back.
+- **Edit on the page** like the medical certificate system: highlighted text
+  is editable, Ctrl+B makes bold, Enter adds a paragraph or line, Backspace on
+  an empty one removes it. Changes save on their own. Bold is stored as
+  `**markup**`, never HTML.
+- **Print** prints only the page, at the chosen paper size (Letter, A4, Folio,
+  Legal). **Save to Google Docs** writes a formatted Doc and updates the same
+  Doc on later saves.
+- Names carry over: a new letter fills each empty name from the council's
+  recent letters by position, e.g. "Adviser, CICS SC".
+
+### Integrations
+
+`/dashboard/integrations` sets up the council's shared accounts the way
+Tadone does, without pasting keys by hand:
+
+- **Composio** (Google Drive and Docs): *Sign in with Composio* runs the same
+  browser sign-in as `composio login`. On a computer with the Composio CLI
+  signed in, *Use this computer's Composio login* reuses it. Then connect
+  Google Drive and Google Docs with the council's Google account.
+- **Gemini**: *Get a key from Gemini* opens AI Studio and picks the key up as
+  soon as it's copied (or pasted). The console checks it with Google and picks
+  the newest Flash model. When a model is busy or retired, drafting falls back
+  to another Flash or Flash-Lite model.
+
+Keys are sealed with AES-GCM using a key derived from `BETTER_AUTH_SECRET` and
+never sent to the browser. Rotating that secret means signing in again.
+`GEMINI_API_KEY` (and `GEMINI_MODEL`), `COMPOSIO_API_KEY`
+(and `COMPOSIO_PROJECT_ID`, `COMPOSIO_USER_ID`) in the environment work as
+fallbacks.
 
 ## Deploy
 

@@ -113,3 +113,23 @@ body::before {
     border-bottom-right-radius: 10px;
   }
 }
+
+/* Printing a letter: only the clean copy the editor adds before printing. */
+@media screen {
+  #letter-print {
+    display: none;
+  }
+}
+@media print {
+  html:has(> body > #letter-print),
+  body:has(> #letter-print) {
+    background: #fff;
+    color-scheme: light;
+  }
+  body:has(> #letter-print)::before {
+    display: none;
+  }
+  body:has(> #letter-print) > *:not(#letter-print) {
+    display: none !important;
+  }
+}

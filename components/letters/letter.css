@@ -1,0 +1,140 @@
+/* The printed letter, matched to the council's Word letter: Times New Roman
+ * 11 pt, single spacing, 11 pt before each body paragraph. Size and margins
+ * come from the paper (inline styles). Highlighted text is editable on
+ * screen, like the medical certificate system; print drops the highlights.
+ * Global CSS: next.config.ts turns every stylesheet into plain CSS, so the
+ * classes carry a letter- prefix instead of using CSS Modules. */
+
+.letter-sheet {
+  overflow-x: auto;
+  padding: 4px 0 16px;
+}
+
+.letter-page {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: "Times New Roman", "Liberation Serif", Tinos, Times, serif;
+  font-size: 11pt;
+  line-height: 1.15;
+  box-shadow:
+    0 1px 6px rgb(0 0 0 / 0.25),
+    0 40px 80px -40px rgb(0 0 0 / 0.7);
+}
+
+.letter-page * {
+  box-sizing: border-box;
+}
+
+.letter-line {
+  display: block;
+  min-height: 1.15em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.letter-gap {
+  height: 1.15em;
+}
+
+.letter-name {
+  font-weight: bold;
+}
+
+.letter-para {
+  margin: 0;
+  text-align: justify;
+}
+
+.letter-para + .letter-para {
+  margin-top: 11pt;
+}
+
+.letter-signers {
+  margin-top: 1.15em;
+}
+
+.letter-stack > .letter-signer + .letter-signer {
+  margin-top: 2.3em;
+}
+
+.letter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12mm;
+  row-gap: 2.3em;
+}
+
+.letter-signer {
+  position: relative;
+  break-inside: avoid;
+}
+
+.letter-sigspace {
+  height: 3.45em;
+}
+
+/* On-screen editing */
+.letter-page [contenteditable] {
+  outline: none;
+  background: #fff9e0;
+  border-radius: 1px;
+  cursor: text;
+}
+.letter-page [contenteditable]:hover {
+  background: #fff1b8;
+}
+.letter-page [contenteditable]:focus {
+  background: #ffe98a;
+}
+.letter-page [contenteditable]:empty::before {
+  content: attr(data-ph);
+  color: #a39c8c;
+  font-style: italic;
+  font-weight: normal;
+}
+
+/* Remove buttons beside signature blocks (screen only) */
+.letter-remove {
+  position: absolute;
+  top: -2px;
+  right: -26px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #e0d3ae;
+  border-radius: 4px;
+  background: #fff3c4;
+  color: #6b5300;
+  font: 600 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.letter-signer:hover .letter-remove,
+.letter-remove:focus-visible {
+  opacity: 1;
+}
+
+@media print {
+  .letter-page {
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    zoom: 1 !important;
+  }
+  .letter-page [contenteditable] {
+    background: none !important;
+  }
+  .letter-page [contenteditable]:empty::before {
+    content: none;
+  }
+  .letter-remove {
+    display: none !important;
+  }
+}

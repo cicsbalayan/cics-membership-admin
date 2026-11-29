@@ -43,6 +43,13 @@
       "when": 1795970289510,
       "tag": "0005_perk_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795985722321,
+      "tag": "0006_letters",
+      "breakpoints": true
     }
   ]
 }

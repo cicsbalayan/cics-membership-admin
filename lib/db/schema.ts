@@ -12,6 +12,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
+import type { LetterBody } from "@/lib/letters/model"
+
 /* ------------------------------------------------------------------ */
 /* Better Auth tables (email + password, admin plugin fields).         */
 /* ------------------------------------------------------------------ */
@@ -338,3 +340,53 @@ export type ServiceAudience = (typeof serviceAudience.enumValues)[number]
 export type ServiceStatus = (typeof serviceStatus.enumValues)[number]
 export type ServiceRequest = typeof serviceRequest.$inferSelect
 export type ServiceRequestStatus = (typeof serviceRequestStatus.enumValues)[number]
+
+/* ------------------------------------------------------------------ */
+/* Integrations: the council's Composio and Gemini accounts            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One row per connected account ("composio" or "gemini"). `secret` is
+ * sealed with AES-GCM (lib/integrations/secret-box.ts) and never leaves the
+ * server; `info` holds what the console may show, like the account email.
+ */
+export const integration = pgTable("integration", {
+  key: text("key").primaryKey(),
+  secret: text("secret").notNull(),
+  info: jsonb("info").$type<Record<string, string>>().notNull().default({}),
+  updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+})
+
+/* ------------------------------------------------------------------ */
+/* Letters: printable council letters, for officers only               */
+/* ------------------------------------------------------------------ */
+
+export const letter = pgTable(
+  "letter",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    /** Which starting point it came from (lib/letters/presets.ts), or "drive". */
+    preset: text("preset").notNull().default("blank"),
+    body: jsonb("body").$type<LetterBody>().notNull(),
+    /** The last brief given to Gemini, so the next draft can build on it. */
+    brief: text("brief").notNull().default(""),
+    /** Google Doc the letter was last saved to. */
+    docId: text("doc_id"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("letter_updated_idx").on(t.updatedAt)]
+)
+
+export type Integration = typeof integration.$inferSelect
+export type Letter = typeof letter.$inferSelect
