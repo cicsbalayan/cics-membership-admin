@@ -4,10 +4,10 @@ The CICS Student Council's admin console and the API behind the
 [CICS Membership app](https://github.com/cicsbalayan/cics-membership-app).
 
 - **Admin console** (`/dashboard`): review applications, approve or reject them
-  with a note, browse active members, export them as CSV, and send
-  notifications to the app.
+  with a note, browse active members, export them as CSV, send
+  notifications to the app, run member services, and flip feature flags.
 - **Mobile API** (`/api/auth/*`, `/api/v1/*`): sign-up, sign-in, membership
-  applications and the notification inbox for the app.
+  applications, the notification inbox, services and the app's switches.
 - **Member verification** (`/verify/<code>`): the page a digital ID's QR code
   opens. Public, read-only, shows whether the member is active.
 
@@ -67,6 +67,51 @@ polls:
 The stamp is prerendered and cached (tag `notifications`, refreshed when one is
 sent or deleted, at most hourly otherwise), so the phones' background checks
 don't wake the Neon database. They only fetch their inbox when it changes.
+
+## Services
+
+`/dashboard/services` manages what students see on the app's Services tab.
+Each service is one of three types:
+
+- **Info**: details only, e.g. a member discount and how to claim it.
+- **Link**: opens a page, e.g. a Google Drive folder or a form.
+- **Request desk**: students send the council a request. Answer it from the
+  service's page with **Mark done** or **Decline** (a reason is required),
+  and the reply reaches the student's inbox as a personal notification.
+
+A service is for **active members only** or **every student**. Members-only
+services stay listed for everyone, so students see what membership unlocks,
+but the API leaves out their details and link, and refuses requests, unless
+the student's membership is approved. Status **Live** is usable, **Paused**
+is listed but switched off, and **Hidden** keeps it out of the app (drafts).
+A student can have at most 3 open requests per service.
+
+| Endpoint | Auth | What it does |
+| --- | --- | --- |
+| `GET /api/v1/services` | student session | `{ member, services }`, live and paused services in order |
+| `GET /api/v1/services/<id>` | student session | one service and the student's own requests |
+| `POST /api/v1/services/<id>/requests` | student session | sends `{ message }` to a request desk |
+
+## Feature flags
+
+`/dashboard/flags` has switches for the app, each with a message students see
+while it's off:
+
+| Switch | Off means |
+| --- | --- |
+| Mobile app (`app`) | maintenance: the app shows your message, and every `/api/v1` endpoint and sign-up answer 503 |
+| New accounts (`signUps`) | sign-up is refused; existing accounts still sign in |
+| Membership applications (`applications`) | students can't submit or resubmit; the review queue is kept |
+| Services (`services`) | the Services tab is paused and service endpoints answer 503 |
+
+The server enforces them, so older app builds that don't know about a switch
+still get the 503 and show its message. Blocked responses look like
+`{ "error": "<message>", "flag": "app" }`. The app reads all of them from
+`GET /api/v1/config` (public) on launch, on returning to the foreground and
+every two minutes. Like the notification stamp, it's prerendered and cached
+(tag `flags`), and flipping a switch refreshes it at once. A missing
+`feature_flag` row means the switch is on. Every console page shows a banner
+while any switch is off.
 
 ## Deploy
 

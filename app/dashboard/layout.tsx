@@ -5,6 +5,8 @@ import { Suspense } from "react"
 import { DashboardNav, NavList } from "@/components/dashboard-nav"
 import { SignOutButton } from "@/components/sign-out-button"
 import { Skeleton } from "@/components/ui"
+import { flagInfo } from "@/lib/flag-info"
+import { getFlags } from "@/lib/flags"
 import { getSession } from "@/lib/session"
 
 export default function DashboardLayout({
@@ -43,9 +45,37 @@ export default function DashboardLayout({
         </div>
       </aside>
       <main className="flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          <Suspense fallback={null}>
+            <SwitchedOff />
+          </Suspense>
+          {children}
+        </div>
       </main>
     </div>
+  )
+}
+
+/** A reminder on every page while any app switch is off. */
+async function SwitchedOff() {
+  const flags = await getFlags()
+  const off = (Object.keys(flags) as (keyof typeof flags)[]).filter((k) => !flags[k].enabled)
+  if (off.length === 0) return null
+  const maintenance = off.includes("app")
+  return (
+    <Link
+      href="/dashboard/flags"
+      className={
+        maintenance
+          ? "mb-6 block rounded-md border border-rose/50 bg-rose/10 px-4 py-3 text-sm text-rose"
+          : "mb-6 block rounded-md border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber"
+      }
+    >
+      {maintenance
+        ? "The mobile app is in maintenance. Students can't use it until you turn it back on."
+        : `Switched off for students: ${off.map((k) => flagInfo[k].label).join(", ")}.`}{" "}
+      <span className="underline">Feature flags</span>
+    </Link>
   )
 }
 

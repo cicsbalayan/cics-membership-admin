@@ -35,7 +35,21 @@ export const auth = betterAuth({
   ],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-up/email" || !allowedDomain) return
+      if (ctx.path !== "/sign-up/email") return
+      // Sign-ups from the app honour the console's switches. Direct
+      // auth.api calls (npm run admin:create) have no request and skip them;
+      // the import is lazy because lib/flags only loads inside Next.
+      if (ctx.request) {
+        const { getFlags } = await import("@/lib/flags")
+        const flags = await getFlags()
+        const off = [flags.app, flags.signUps].find((f) => !f.enabled)
+        if (off) {
+          throw new APIError("SERVICE_UNAVAILABLE", {
+            message: off.message ?? "New accounts are closed for now.",
+          })
+        }
+      }
+      if (!allowedDomain) return
       const email = String(ctx.body?.email ?? "").trim().toLowerCase()
       if (!email.endsWith(`@${allowedDomain}`)) {
         throw new APIError("BAD_REQUEST", {

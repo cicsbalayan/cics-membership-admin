@@ -75,7 +75,8 @@ export async function createNotification(input: {
 /* Mobile app feed                                                     */
 /* ------------------------------------------------------------------ */
 
-async function isActiveMember(userId: string) {
+/** Approved membership right now. */
+export async function isActiveMember(userId: string) {
   const row = await db.query.membership.findFirst({
     where: and(eq(membership.userId, userId), eq(membership.status, "approved")),
     columns: { id: true },

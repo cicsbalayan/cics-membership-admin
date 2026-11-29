@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import { currentAcademicYear } from "@/lib/academic-year"
 import { db } from "@/lib/db"
 import { membership } from "@/lib/db/schema"
+import { blockedBy } from "@/lib/flags"
 import { applicationInput, toClientMembership } from "@/lib/membership"
 import { sessionFromRequest } from "@/lib/session"
 
@@ -17,6 +18,8 @@ function error(status: number, message: string) {
 }
 
 export async function GET(request: Request) {
+  const blocked = await blockedBy("app")
+  if (blocked) return blocked
   const session = await sessionFromRequest(request)
   if (!session) return error(401, "Sign in to continue.")
 
@@ -27,6 +30,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockedBy("app", "applications")
+  if (blocked) return blocked
   const session = await sessionFromRequest(request)
   if (!session) return error(401, "Sign in to continue.")
 

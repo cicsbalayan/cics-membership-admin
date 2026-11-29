@@ -224,3 +224,98 @@ export const notificationRead = pgTable(
 export type Notification = typeof notification.$inferSelect
 export type NotificationKind = (typeof notificationKind.enumValues)[number]
 export type NotificationAudience = (typeof notificationAudience.enumValues)[number]
+
+/* ------------------------------------------------------------------ */
+/* Feature flags: switches the council flips from the console          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One row per switch that has ever been flipped. A missing row means the
+ * switch is on, so a fresh database runs with everything enabled.
+ */
+export const featureFlag = pgTable("feature_flag", {
+  key: text("key").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  /** Shown to students while the switch is off. */
+  message: text("message"),
+  updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+})
+
+/* ------------------------------------------------------------------ */
+/* Services: perks, links and request desks inside the app             */
+/* ------------------------------------------------------------------ */
+
+/** info: details only. link: opens a URL. request: students send the council a request. */
+export const serviceKind = pgEnum("service_kind", ["info", "link", "request"])
+
+export const serviceAudience = pgEnum("service_audience", ["everyone", "members"])
+
+/** live: usable. paused: listed but switched off. hidden: not in the app. */
+export const serviceStatus = pgEnum("service_status", ["live", "paused", "hidden"])
+
+export const service = pgTable(
+  "service",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull(),
+    details: text("details").notNull().default(""),
+    icon: text("icon").notNull().default("spark"),
+    kind: serviceKind("kind").notNull().default("info"),
+    /** For "link" services. Only sent to students allowed to use the service. */
+    url: text("url"),
+    audience: serviceAudience("audience").notNull().default("members"),
+    status: serviceStatus("status").notNull().default("hidden"),
+    /** Lower comes first in the app. */
+    position: smallint("position").notNull().default(0),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("service_status_idx").on(t.status)]
+)
+
+export const serviceRequestStatus = pgEnum("service_request_status", [
+  "open",
+  "done",
+  "declined",
+])
+
+export const serviceRequest = pgTable(
+  "service_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    serviceId: uuid("service_id")
+      .notNull()
+      .references(() => service.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    message: text("message").notNull(),
+    status: serviceRequestStatus("status").notNull().default("open"),
+    /** The council's answer; the student gets it as a personal notification. */
+    reply: text("reply"),
+    resolvedBy: text("resolved_by").references(() => user.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("service_request_service_idx").on(t.serviceId, t.createdAt),
+    index("service_request_user_idx").on(t.userId),
+  ]
+)
+
+export type FeatureFlag = typeof featureFlag.$inferSelect
+export type Service = typeof service.$inferSelect
+export type ServiceKind = (typeof serviceKind.enumValues)[number]
+export type ServiceAudience = (typeof serviceAudience.enumValues)[number]
+export type ServiceStatus = (typeof serviceStatus.enumValues)[number]
+export type ServiceRequest = typeof serviceRequest.$inferSelect
+export type ServiceRequestStatus = (typeof serviceRequestStatus.enumValues)[number]
