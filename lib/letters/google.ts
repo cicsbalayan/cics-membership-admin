@@ -2,8 +2,10 @@ import "server-only"
 
 import { ComposioError, execute, type ComposioCreds } from "@/lib/integrations/composio"
 import { composioCreds } from "@/lib/integrations/store"
+import { headerRequests, sealRequest, type HeaderLayout } from "@/lib/letters/docs-header"
 import { docsRequests } from "@/lib/letters/docs-export"
-import type { LetterBody } from "@/lib/letters/model"
+import { LETTERHEAD } from "@/lib/letters/letterhead"
+import type { LetterBody, Paper } from "@/lib/letters/model"
 
 /** Google Drive and Docs through Composio, for importing and saving letters. */
 const GDOC = "application/vnd.google-apps.document"
@@ -91,15 +93,56 @@ export async function downloadAsDocx(fileId: string, kind: DriveLetter["kind"]) 
   return { bytes, name: typeof name === "string" ? name : "" }
 }
 
-/** The current end of a Doc's body, or null when the Doc is gone. */
-async function docEnd(creds: ComposioCreds, docId: string) {
+type Exec = (slug: string, args: Json) => Promise<Json>
+
+/** The end of a Doc's body and whether it has a header, or null when the Doc is gone. */
+async function inspectDoc(exec: Exec, docId: string) {
   try {
-    const data = await execute(creds, "GOOGLEDOCS_GET_DOCUMENT_BY_ID", { id: docId })
+    const data = await exec("GOOGLEDOCS_GET_DOCUMENT_BY_ID", { id: docId })
     const content = find(find(data, "body"), "content") as Json[] | undefined
     const end = content?.[content.length - 1]?.endIndex
-    return typeof end === "number" ? end : null
+    return typeof end === "number" ? { end, hasHeader: typeof find(data, "defaultHeaderId") === "string" } : null
   } catch {
     return null
+  }
+}
+
+/** Public URL of the seal, which Google fetches itself; null when the console isn't on a public URL. */
+function sealUrl() {
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  const auth = process.env.BETTER_AUTH_URL
+  const base = host ? `https://${host}` : auth?.startsWith("https://") ? auth : null
+  return base ? new URL(LETTERHEAD.seal.src, base).toString() : null
+}
+
+/** Adds the BatStateU letterhead as the Doc's header (see docs-header.ts). */
+export async function addLetterhead(exec: Exec, docId: string, paper: Paper, seal: string | null) {
+  const update = (edit_docs: object[]) => exec("GOOGLEDOCS_UPDATE_EXISTING_DOCUMENT", { document_id: docId, edit_docs })
+  const headerId = find(find(await update([{ createHeader: { type: "DEFAULT" } }]), "createHeader"), "headerId")
+  if (typeof headerId !== "string") throw new ComposioError("Google Docs didn't create the letterhead.")
+  await update([{ insertTable: { rows: 1, columns: 3, endOfSegmentLocation: { segmentId: headerId } } }])
+  const headers = find(await exec("GOOGLEDOCS_GET_DOCUMENT_BY_ID", { id: docId }), "headers") as Json | undefined
+  const content = ((headers?.[headerId] as Json | undefined)?.content as Json[] | undefined) ?? []
+  const table = content.find((c) => c.table) as { startIndex: number; table: { tableRows: { tableCells: { content: { startIndex: number }[] }[] }[] } } | undefined
+  const cells = table?.table.tableRows[0]?.tableCells.map((c) => c.content[0]?.startIndex)
+  const trailing = content[content.length - 1]?.startIndex
+  if (!table || cells?.length !== 3 || cells.some((c) => typeof c !== "number") || typeof trailing !== "number") {
+    throw new ComposioError("Google Docs made an unexpected letterhead layout.")
+  }
+  const layout: HeaderLayout = {
+    segmentId: headerId,
+    lead: Number(content[0]?.startIndex ?? 0),
+    tableStart: table.startIndex,
+    cells: cells as [number, number, number],
+    trailing,
+  }
+  await update(headerRequests(layout, paper))
+  if (!seal) return
+  try {
+    await update([sealRequest(layout, seal)])
+  } catch (e) {
+    // The letterhead still works without the seal; Google may fail to fetch it.
+    console.error("Letterhead seal not added", e)
   }
 }
 
@@ -109,19 +152,18 @@ async function docEnd(creds: ComposioCreds, docId: string) {
  */
 export async function saveToGoogleDocs(title: string, body: LetterBody, docId: string | null) {
   const creds = await requireComposio()
-  const end = docId ? await docEnd(creds, docId) : null
-  let id = end === null ? null : docId
+  const exec: Exec = (slug, args) => execute(creds, slug, args)
+  const doc = docId ? await inspectDoc(exec, docId) : null
+  let id = doc ? docId : null
   if (!id) {
-    const made = await execute(creds, "GOOGLEDOCS_CREATE_DOCUMENT", { title })
+    const made = await exec("GOOGLEDOCS_CREATE_DOCUMENT", { title })
     const found = find(made, "documentId") ?? find(made, "document_id") ?? find(made, "id")
     if (typeof found !== "string") throw new ComposioError("Google Docs didn't return the new document.")
     id = found
   }
-  const clear = end && end > 2 ? [{ deleteContentRange: { range: { startIndex: 1, endIndex: end - 1 } } }] : []
-  await execute(creds, "GOOGLEDOCS_UPDATE_EXISTING_DOCUMENT", {
-    document_id: id,
-    edit_docs: [...clear, ...docsRequests(body)],
-  })
+  const clear = doc && doc.end > 2 ? [{ deleteContentRange: { range: { startIndex: 1, endIndex: doc.end - 1 } } }] : []
+  await exec("GOOGLEDOCS_UPDATE_EXISTING_DOCUMENT", { document_id: id, edit_docs: [...clear, ...docsRequests(body)] })
+  if (!doc?.hasHeader) await addLetterhead(exec, id, body.paper, sealUrl())
   return id
 }
 

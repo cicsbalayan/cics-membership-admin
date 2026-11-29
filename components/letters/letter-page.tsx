@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 
 import { Editable, focusField } from "@/components/letters/editable"
+import { Letterhead } from "@/components/letters/letterhead"
 import "@/components/letters/letter.css"
 import { MARGINS, PAPERS, type LetterBody, type LetterSigner } from "@/lib/letters/model"
 import { cn } from "@/lib/utils"
@@ -13,6 +14,36 @@ const MAX_LINES = 4
 const replace = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x))
 const insert = <T,>(list: T[], i: number, v: T) => [...list.slice(0, i), v, ...list.slice(i)]
 const remove = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i)
+
+/**
+ * Printed pages the letter needs, following print's rules: every page repeats
+ * the letterhead, text breaks between lines (leaving the rest of a cut line
+ * empty) and a signature block never splits, so it moves down whole.
+ */
+function countPages(page: HTMLElement, paperHeight: number) {
+  const head = page.querySelector<HTMLElement>(".letter-head")?.offsetHeight ?? 0
+  const perPage = paperHeight * MM - head - MARGINS.bottom * MM
+  if (perPage <= 0) return 1
+  const blocks = [...page.children].flatMap((el) =>
+    el.classList.contains("letter-signers") ? [...el.children] : el.classList.contains("letter-head") ? [] : [el]
+  ) as HTMLElement[]
+  let shift = 0
+  let end = 0
+  for (const block of blocks) {
+    const top = block.offsetTop - head + shift
+    const bottom = top + block.offsetHeight
+    const edge = (Math.floor(top / perPage) + 1) * perPage
+    if (bottom > edge && block.offsetHeight < perPage) {
+      const line = parseFloat(getComputedStyle(block).lineHeight) || block.offsetHeight
+      const unsplittable = block.classList.contains("letter-signer") || block.offsetHeight <= line + 1
+      // The line that crosses the edge (or the whole block) starts the next page.
+      const cut = unsplittable ? top : top + Math.floor((edge - top) / line) * line
+      shift += edge - cut
+    }
+    end = Math.max(end, block.offsetTop - head + shift + block.offsetHeight)
+  }
+  return Math.max(1, Math.ceil((end - 1) / perPage))
+}
 
 type Props = {
   body: LetterBody
@@ -48,9 +79,7 @@ export function LetterPage({ body, onChange, pageRef, onPages }: Props) {
     const measure = () => {
       setScale(Math.min(1, (sheet.clientWidth - 2) / (paper.width * MM)))
       setHeight(page.offsetHeight)
-      const content = page.scrollHeight - (MARGINS.top + MARGINS.bottom) * MM
-      const perPage = (paper.height - MARGINS.top - MARGINS.bottom) * MM
-      onPages(Math.max(1, Math.ceil((content - 2) / perPage)))
+      onPages(countPages(page, paper.height))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -93,12 +122,18 @@ export function LetterPage({ body, onChange, pageRef, onPages }: Props) {
           <article
             ref={pageRef as RefObject<HTMLElement>}
             className="letter-page"
-            style={{
-              width: `${paper.width}mm`,
-              minHeight: `${paper.height}mm`,
-              padding: `${MARGINS.top}mm ${MARGINS.right}mm ${MARGINS.bottom}mm ${MARGINS.left}mm`,
-            }}
+            style={
+              {
+                width: `${paper.width}mm`,
+                minHeight: `${paper.height}mm`,
+                padding: `0 ${MARGINS.right}mm ${MARGINS.bottom}mm ${MARGINS.left}mm`,
+                "--ml": `${MARGINS.left}mm`,
+                "--mr": `${MARGINS.right}mm`,
+                "--mb": `${MARGINS.bottom}mm`,
+              } as CSSProperties
+            }
           >
+            <Letterhead />
             <Editable focusKey="date" className="letter-line" value={body.date} placeholder="Date" onChange={(date) => set({ date })} onEnter={() => focusNow("to")} />
             <div className="letter-gap" />
             <Editable

@@ -91,7 +91,7 @@ export function LayoutPanel({ body, setBody }: { body: LetterBody; setBody: (b: 
           className={inputStyles}
         >
           <option value="stack">One under another</option>
-          <option value="grid">Side by side</option>
+          <option value="grid">Approvers side by side</option>
         </select>
       </Field>
       <Button

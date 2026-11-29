@@ -118,7 +118,9 @@ export function isPresetId(value: string): value is PresetId {
 /** A fresh letter body for a preset, dated today. */
 export function presetBody(id: PresetId, now = new Date()): LetterBody {
   const ay = currentAcademicYear(now)
-  return { paper: "letter", signerLayout: "stack", date: `**${letterDate(now)}**`, ...presets[id].body(ay) }
+  // With the letterhead on top, approval letters fit one page with the approvers side by side.
+  const signerLayout = id === "approval" ? "grid" : "stack"
+  return { paper: "letter", signerLayout, date: `**${letterDate(now)}**`, ...presets[id].body(ay) }
 }
 
 const key = (line: string | undefined) =>

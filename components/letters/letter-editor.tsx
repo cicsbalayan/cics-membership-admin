@@ -12,7 +12,7 @@ import {
 import { LetterPage } from "@/components/letters/letter-page"
 import { ActionsPanel, DraftPanel, LayoutPanel } from "@/components/letters/letter-tools"
 import { Input } from "@/components/ui"
-import { LETTER_TITLE_MAX, MARGINS, PAPERS, type LetterBody } from "@/lib/letters/model"
+import { LETTER_TITLE_MAX, PAPERS, type LetterBody } from "@/lib/letters/model"
 import { cn } from "@/lib/utils"
 
 export type EditorLetter = { id: string; title: string; body: LetterBody; brief: string; docUrl: string | null }
@@ -70,7 +70,8 @@ export function LetterEditor({
     return () => window.removeEventListener("beforeunload", warn)
   }, [save])
 
-  // Print only the letter: a clean copy of the page goes to the end of <body>.
+  // Print only the letter: a clean copy of the page goes to the end of <body>,
+  // laid out as a table so the letterhead and bottom margin repeat on each page.
   useEffect(() => {
     const after = () => document.getElementById("letter-print")?.remove()
     const before = () => {
@@ -80,6 +81,18 @@ export function LetterEditor({
       const copy = page.cloneNode(true) as HTMLElement
       copy.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"))
       copy.querySelectorAll("button").forEach((el) => el.remove())
+      const head = copy.querySelector(".letter-head")
+      head?.remove()
+      const cell = (parent: HTMLElement, tag: "thead" | "tbody" | "tfoot", children: Node[]) => {
+        const section = parent.appendChild(document.createElement(tag))
+        section.appendChild(document.createElement("tr")).appendChild(document.createElement("td")).append(...children)
+      }
+      const table = document.createElement("table")
+      table.className = "letter-print-table"
+      cell(table, "thead", head ? [head] : [])
+      cell(table, "tbody", [...copy.childNodes])
+      cell(table, "tfoot", [])
+      copy.replaceChildren(table)
       const holder = document.createElement("div")
       holder.id = "letter-print"
       holder.append(copy)
@@ -95,7 +108,8 @@ export function LetterEditor({
   }, [])
 
   const paper = PAPERS[body.paper]
-  const pageCss = `@page { size: ${paper.width}mm ${paper.height}mm; margin: ${MARGINS.top}mm ${MARGINS.right}mm ${MARGINS.bottom}mm ${MARGINS.left}mm; }`
+  // Margins come from the print table, so the letterhead can reach into the top margin.
+  const pageCss = `@page { size: ${paper.width}mm ${paper.height}mm; margin: 0; }`
 
   function draft() {
     setNotice(null)

@@ -60,11 +60,15 @@
   margin-top: 2.3em;
 }
 
+/* Side by side: the sender keeps a row of their own, the approvers pair up. */
 .letter-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 12mm;
   row-gap: 2.3em;
+}
+.letter-grid > .letter-signer:first-child {
+  grid-column: 1 / -1;
 }
 
 .letter-signer {
@@ -74,6 +78,61 @@
 
 .letter-sigspace {
   height: 3.45em;
+}
+
+/* BatStateU letterhead (lib/letters/letterhead.ts), measured from the
+ * deployment report: 11 pt single-spaced lines, a 1 pt rule on the baseline
+ * of its own line, then one empty 12 pt line before the letter. */
+.letter-head {
+  position: relative;
+  font-size: 11pt;
+  line-height: 1.15;
+  user-select: none;
+}
+.letter-head p {
+  margin: 0;
+  white-space: nowrap;
+}
+.letter-head-center {
+  text-align: center;
+}
+.letter-head-college {
+  font-weight: bold;
+}
+.letter-seal {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.letter-head-rule {
+  position: relative;
+  height: 1.15em;
+}
+.letter-head-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(0.9125em - 1pt);
+  border-top: 1pt solid #000;
+}
+.letter-head-gap {
+  height: 13.8pt;
+}
+
+/* Print copy: the letterhead sits in <thead> and the bottom margin in
+ * <tfoot>, which browsers repeat on every printed page. */
+.letter-print-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.letter-print-table td {
+  padding: 0 var(--mr) 0 var(--ml);
+  vertical-align: top;
+}
+.letter-print-table tfoot td {
+  height: var(--mb);
+  padding: 0;
 }
 
 /* On-screen editing */
@@ -136,5 +195,10 @@
   }
   .letter-remove {
     display: none !important;
+  }
+  /* Break exactly between lines, as the page count in the editor assumes. */
+  .letter-page p {
+    orphans: 1;
+    widows: 1;
   }
 }

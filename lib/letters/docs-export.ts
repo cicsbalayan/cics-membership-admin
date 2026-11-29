@@ -1,9 +1,11 @@
+import { LETTERHEAD } from "@/lib/letters/letterhead"
 import { MARGINS, PAPERS, parseRuns, type LetterBody } from "@/lib/letters/model"
 
 /**
  * Google Docs batchUpdate requests that rebuild a letter in an empty
  * document: same paper, margins, Times New Roman 11 pt, justified body and
- * bold runs as the printed page. Signature blocks are stacked in Docs.
+ * bold runs as the printed page. Signature blocks are stacked in Docs; the
+ * letterhead is added separately (docs-header.ts).
  */
 type Para = { markup: string; bold?: boolean; justify?: boolean; spaceAbove?: boolean }
 
@@ -55,10 +57,11 @@ export function docsRequests(body: LetterBody) {
           pageSize: { width: pt(paper.width), height: pt(paper.height) },
           marginTop: pt(MARGINS.top),
           marginBottom: pt(MARGINS.bottom),
+          marginHeader: pt(LETTERHEAD.top),
           marginLeft: pt(MARGINS.left),
           marginRight: pt(MARGINS.right),
         },
-        fields: "pageSize,marginTop,marginBottom,marginLeft,marginRight",
+        fields: "pageSize,marginTop,marginBottom,marginLeft,marginRight,marginHeader",
       },
     },
     {
