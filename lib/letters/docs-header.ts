@@ -41,7 +41,7 @@ export function headerRequests(h: HeaderLayout, paper: Paper) {
   const out: object[] = []
 
   // 1. Under the table: contact line, rule, college line, then an empty 12 pt line.
-  const contact = `${LETTERHEAD.contact}\n`
+  const contact = `${LETTERHEAD.contact.text}\n`
   const college = ` ${LETTERHEAD.college}\n`
   const t = h.trailing
   const ruleAt = t + contact.length
@@ -49,7 +49,8 @@ export function headerRequests(h: HeaderLayout, paper: Paper) {
   const after = `${contact}\n${college}`
   out.push(
     { insertText: { location: { segmentId: seg, index: t }, text: after } },
-    text(t, t + after.length + 1, { ...font, fontSize: { magnitude: 11, unit: "PT" }, bold: false }, "weightedFontFamily,fontSize,bold"),
+    text(t, t + after.length + 1, { ...font, fontSize: { magnitude: LETTERHEAD.size, unit: "PT" }, bold: false }, "weightedFontFamily,fontSize,bold"),
+    text(t, t + contact.length - 1, { fontSize: { magnitude: LETTERHEAD.contact.size, unit: "PT" } }, "fontSize"),
     paragraph(t, t + after.length + 1, { ...single, alignment: "START" }, `${singleFields},alignment`),
     text(collegeAt, collegeAt + college.length - 1, { bold: true }, "bold"),
     paragraph(t, t + contact.length, { alignment: "CENTER" }, "alignment"),
@@ -64,7 +65,7 @@ export function headerRequests(h: HeaderLayout, paper: Paper) {
   const c = h.cells[1]
   out.push(
     { insertText: { location: { segmentId: seg, index: c }, text: lines } },
-    text(c, c + lines.length, { ...font, fontSize: { magnitude: 11, unit: "PT" }, bold: false }, "weightedFontFamily,fontSize,bold"),
+    text(c, c + lines.length, { ...font, fontSize: { magnitude: LETTERHEAD.size, unit: "PT" }, bold: false }, "weightedFontFamily,fontSize,bold"),
     paragraph(c, c + lines.length + 1, { ...single, alignment: "CENTER" }, `${singleFields},alignment`),
   )
   let at = c
@@ -120,7 +121,7 @@ export function sealRequest(h: HeaderLayout, sealUrl: string) {
     insertInlineImage: {
       location: { segmentId: h.segmentId, index: h.cells[0] },
       uri: sealUrl,
-      objectSize: { width: pt(width * 0.92), height: pt(height * 0.92) },
+      objectSize: { width: pt(width * 0.96), height: pt(height * 0.96) },
     },
   }
 }

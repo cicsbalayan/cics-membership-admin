@@ -16,7 +16,7 @@ export const TAGLINE_FONT = `"Century Gothic", CenturyGothic, "URW Gothic", "URW
 export function Letterhead() {
   const { seal } = LETTERHEAD
   return (
-    <header className="letter-head" style={{ paddingTop: `${LETTERHEAD.top}mm` }}>
+    <header className="letter-head" style={{ paddingTop: `${LETTERHEAD.top}mm`, fontSize: `${LETTERHEAD.size}pt` }}>
       {/* A plain img: it must already be loaded when the print copy is made. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -43,7 +43,9 @@ export function Letterhead() {
           {line.text}
         </p>
       ))}
-      <p className="letter-head-center">{LETTERHEAD.contact}</p>
+      <p className="letter-head-contact" style={{ fontSize: `${LETTERHEAD.contact.size}pt` }}>
+        {LETTERHEAD.contact.text}
+      </p>
       <div className="letter-head-rule" />
       <p className="letter-head-college">&nbsp;{LETTERHEAD.college}</p>
       <div className="letter-head-gap" />

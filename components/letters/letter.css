@@ -80,12 +80,11 @@
   height: 3.45em;
 }
 
-/* BatStateU letterhead (lib/letters/letterhead.ts), measured from the
- * deployment report: 11 pt single-spaced lines, a 1 pt rule on the baseline
- * of its own line, then one empty 12 pt line before the letter. */
+/* BatStateU letterhead (lib/letters/letterhead.ts, which sets the sizes):
+ * single-spaced centred lines, the contact line, a 1 pt rule on the baseline
+ * of its own line, the college line, then a gap before the letter. */
 .letter-head {
   position: relative;
-  font-size: 11pt;
   line-height: 1.15;
   user-select: none;
 }
@@ -95,6 +94,11 @@
 }
 .letter-head-center {
   text-align: center;
+}
+/* Long, so it may wrap rather than run off-centre with a wider font. */
+.letter-head .letter-head-contact {
+  text-align: center;
+  white-space: normal;
 }
 .letter-head-college {
   font-weight: bold;
@@ -117,7 +121,7 @@
   border-top: 1pt solid #000;
 }
 .letter-head-gap {
-  height: 13.8pt;
+  height: 12pt;
 }
 
 /* BatStateU tagline: Century Gothic bold italic, red, centred at the foot
