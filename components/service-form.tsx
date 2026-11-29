@@ -3,8 +3,16 @@
 import { useState, useTransition } from "react"
 
 import { saveService, type ServiceActionState } from "@/app/dashboard/services/actions"
+import { LinkFields } from "@/components/link-fields"
+import { PricingFields, draftFrom, pricingFrom, type PricingDraft } from "@/components/pricing-fields"
 import { Button, Field, Hud, Input, inputStyles } from "@/components/ui"
-import type { Service, ServiceAudience, ServiceKind, ServiceStatus } from "@/lib/db/schema"
+import type {
+  Service,
+  ServiceAudience,
+  ServiceKind,
+  ServiceLink,
+  ServiceStatus,
+} from "@/lib/db/schema"
 import {
   SERVICE_DETAILS_MAX,
   SERVICE_ICONS,
@@ -27,6 +35,8 @@ type Values = {
   icon: ServiceIcon
   kind: ServiceKind
   url: string
+  pricing: PricingDraft | null
+  links: ServiceLink[] | null
   audience: ServiceAudience
   status: ServiceStatus
   position: number
@@ -42,6 +52,8 @@ function initialValues(s: Service | null): Values {
       : "spark",
     kind: s?.kind ?? "info",
     url: s?.url ?? "",
+    pricing: draftFrom(s?.pricing ?? null),
+    links: s?.links ?? null,
     audience: s?.audience ?? "members",
     status: s?.status ?? "hidden",
     position: s?.position ?? 0,
@@ -64,7 +76,8 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
       className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault()
-        startTransition(async () => setState(await saveService(service?.id ?? null, values)))
+        const input = { ...values, pricing: pricingFrom(values.pricing) }
+        startTransition(async () => setState(await saveService(service?.id ?? null, input)))
       }}
     >
       <Hud className="grid gap-5 lg:grid-cols-2">
@@ -120,7 +133,7 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
         <Choice
           label="Type"
           value={values.kind}
-          options={(["info", "link", "request"] as const).map((k) => ({
+          options={(["perk", "info", "link", "request"] as const).map((k) => ({
             value: k,
             label: kindLabels[k],
             hint: kindHints[k],
@@ -150,6 +163,13 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
                 : "Any signed-in student can use it.",
           }))}
           onChange={(a) => set("audience", a)}
+        />
+        <LinkFields value={values.links} error={errors.links} onChange={(l) => set("links", l)} />
+        <PricingFields
+          value={values.pricing}
+          audience={values.audience}
+          error={errors.pricing}
+          onChange={(p) => set("pricing", p)}
         />
         <Choice
           label="Status"
@@ -199,7 +219,12 @@ function Choice<T extends string>({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="readout mb-2 text-[11px] text-muted">{label}</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div
+        className={cn(
+          "grid gap-2",
+          options.length === 4 ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"
+        )}
+      >
         {options.map((o) => {
           const on = o.value === value
           return (

@@ -6,50 +6,9 @@ import { z } from "zod"
 import { db } from "@/lib/db"
 import { service, serviceRequest, type Service, type ServiceRequest } from "@/lib/db/schema"
 import { isActiveMember } from "@/lib/notifications"
-import {
-  REQUEST_MESSAGE_MAX,
-  SERVICE_DETAILS_MAX,
-  SERVICE_ICONS,
-  SERVICE_SUMMARY_MAX,
-  SERVICE_TITLE_MAX,
-} from "@/lib/service-info"
-
-/** What an admin saves from the console. */
-export const serviceInput = z
-  .object({
-    title: z.string().trim().min(3, "Add a title.").max(SERVICE_TITLE_MAX),
-    summary: z.string().trim().min(3, "Add a one-line summary.").max(SERVICE_SUMMARY_MAX),
-    details: z.string().trim().max(SERVICE_DETAILS_MAX).default(""),
-    icon: z.enum(SERVICE_ICONS),
-    kind: z.enum(["info", "link", "request"]),
-    url: z.string().trim().max(500).default(""),
-    audience: z.enum(["everyone", "members"]),
-    status: z.enum(["live", "paused", "hidden"]),
-    position: z.coerce.number().int().min(0).max(99).default(0),
-  })
-  .superRefine((v, ctx) => {
-    if (v.kind !== "link") return
-    let ok = false
-    try {
-      ok = ["https:", "http:"].includes(new URL(v.url).protocol)
-    } catch {}
-    if (!ok) {
-      ctx.addIssue({ code: "custom", path: ["url"], message: "Add the full link, starting with https://." })
-    }
-  })
-
-export type ServiceInput = z.input<typeof serviceInput>
 
 /** Most open requests one student may have per service at a time. */
 export const OPEN_REQUEST_LIMIT = 3
-
-export const requestInput = z.object({
-  message: z
-    .string()
-    .trim()
-    .min(5, "Tell the council what you need.")
-    .max(REQUEST_MESSAGE_MAX),
-})
 
 /* ------------------------------------------------------------------ */
 /* Mobile app                                                          */
@@ -74,6 +33,11 @@ function toClientService(s: Service, member: boolean) {
     locked,
     details: locked ? null : s.details,
     url: !locked && live && s.kind === "link" ? s.url : null,
+    /** Sent even when locked: the member price is what sells membership. */
+    pricing: s.pricing ?? null,
+    /** Locked students only learn how many links there are. */
+    links: !locked && live ? (s.links ?? null) : null,
+    linkCount: s.links?.length ?? 0,
   }
 }
 

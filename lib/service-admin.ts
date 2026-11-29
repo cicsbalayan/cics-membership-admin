@@ -14,6 +14,8 @@ export async function listServices() {
       summary: service.summary,
       icon: service.icon,
       kind: service.kind,
+      pricing: service.pricing,
+      links: service.links,
       audience: service.audience,
       status: service.status,
       position: service.position,

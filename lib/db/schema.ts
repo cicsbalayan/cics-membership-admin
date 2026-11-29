@@ -1,6 +1,7 @@
 import {
   boolean,
   index,
+  jsonb,
   pgEnum,
   pgSequence,
   pgTable,
@@ -250,9 +251,23 @@ export const featureFlag = pgTable("feature_flag", {
 /* ------------------------------------------------------------------ */
 
 /** info: details only. link: opens a URL. request: students send the council a request. */
-export const serviceKind = pgEnum("service_kind", ["info", "link", "request"])
+export const serviceKind = pgEnum("service_kind", ["info", "link", "request", "perk"])
 
 export const serviceAudience = pgEnum("service_audience", ["everyone", "members"])
+
+/**
+ * A price list in centavos, e.g. printing at ₱3 a page with ₱1 off. The
+ * discount applies to whoever may use the service: active members for a
+ * members-only service, every student otherwise.
+ */
+export type ServicePricing = {
+  /** What one price is for, e.g. "page". */
+  unit: string
+  rates: { label: string; price: number; discount: number }[]
+}
+
+/** One entry in a service's list of links, e.g. a capstone and its Drive folder. */
+export type ServiceLink = { title: string; note: string; url: string }
 
 /** live: usable. paused: listed but switched off. hidden: not in the app. */
 export const serviceStatus = pgEnum("service_status", ["live", "paused", "hidden"])
@@ -268,6 +283,10 @@ export const service = pgTable(
     kind: serviceKind("kind").notNull().default("info"),
     /** For "link" services. Only sent to students allowed to use the service. */
     url: text("url"),
+    /** Optional price list with a discount; null when the service has none. */
+    pricing: jsonb("pricing").$type<ServicePricing>(),
+    /** Optional list of links; like `url`, only sent to students allowed to use it. */
+    links: jsonb("links").$type<ServiceLink[]>(),
     audience: serviceAudience("audience").notNull().default("members"),
     status: serviceStatus("status").notNull().default("hidden"),
     /** Lower comes first in the app. */

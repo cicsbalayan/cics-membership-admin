@@ -46,7 +46,7 @@ async function ServiceDetail({
       <PageHeader kicker="Service" title={service.title}>
         <DeleteServiceButton id={service.id} requests={requests.length} />
       </PageHeader>
-      <ServiceBadges status={service.status} audience={service.audience} kind={service.kind} />
+      <ServiceBadges status={service.status} audience={service.audience} kind={service.kind} pricing={service.pricing} links={service.links} />
 
       <ServiceForm key={service.updatedAt.toISOString()} service={service} saved={query.saved === "1"} />
 

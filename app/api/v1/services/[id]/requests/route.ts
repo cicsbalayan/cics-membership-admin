@@ -1,5 +1,6 @@
 import { blockedBy } from "@/lib/flags"
-import { createRequest, requestInput } from "@/lib/services"
+import { requestInput } from "@/lib/service-input"
+import { createRequest } from "@/lib/services"
 import { sessionFromRequest } from "@/lib/session"
 
 /** POST { message } -> { request }: sends the council a request for this service. */

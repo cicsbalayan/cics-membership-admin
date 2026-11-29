@@ -58,7 +58,7 @@ async function List() {
             <li key={s.id}>
               <Link href={`/dashboard/services/${s.id}`} className="block">
                 <Hud className="flex h-full flex-col gap-2 transition-colors hover:border-cyan/50">
-                  <ServiceBadges status={s.status} audience={s.audience} kind={s.kind} />
+                  <ServiceBadges status={s.status} audience={s.audience} kind={s.kind} pricing={s.pricing} links={s.links} />
                   <h2 className="text-lg font-semibold break-words">{s.title}</h2>
                   <p className="text-sm break-words text-muted">{s.summary}</p>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">

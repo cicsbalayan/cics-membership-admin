@@ -1,5 +1,12 @@
-import type { ServiceAudience, ServiceKind, ServiceRequestStatus, ServiceStatus } from "@/lib/db/schema"
-import { kindLabels, requestStatusLabels, statusLabels } from "@/lib/service-info"
+import type {
+  ServiceAudience,
+  ServiceKind,
+  ServiceLink,
+  ServicePricing,
+  ServiceRequestStatus,
+  ServiceStatus,
+} from "@/lib/db/schema"
+import { discountLabel, kindLabels, requestStatusLabels, statusLabels } from "@/lib/service-info"
 import { cn } from "@/lib/utils"
 
 const statusTone: Record<ServiceStatus, string> = {
@@ -20,11 +27,16 @@ export function ServiceBadges({
   status,
   audience,
   kind,
+  pricing = null,
+  links = null,
 }: {
   status: ServiceStatus
   audience: ServiceAudience
   kind: ServiceKind
+  pricing?: ServicePricing | null
+  links?: ServiceLink[] | null
 }) {
+  const discount = discountLabel(pricing)
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       <span className={cn(chip, statusTone[status])}>
@@ -40,6 +52,12 @@ export function ServiceBadges({
         {audience === "members" ? "Members only" : "Everyone"}
       </span>
       <span className={cn(chip, "border-line-strong text-muted")}>{kindLabels[kind]}</span>
+      {!!links?.length && (
+        <span className={cn(chip, "border-cyan/40 bg-cyan/10 text-cyan")}>
+          {links.length} {links.length === 1 ? "link" : "links"}
+        </span>
+      )}
+      {discount && <span className={cn(chip, "border-mint/40 bg-mint/10 text-mint")}>{discount}</span>}
     </span>
   )
 }

@@ -9,7 +9,7 @@ import { db } from "@/lib/db"
 import { service, serviceRequest } from "@/lib/db/schema"
 import { NOTIFICATIONS_TAG, createNotification } from "@/lib/notifications"
 import { REQUEST_REPLY_MAX } from "@/lib/service-info"
-import { serviceInput, type ServiceInput } from "@/lib/services"
+import { serviceInput, type ServiceInput } from "@/lib/service-input"
 import { requireAdmin } from "@/lib/session"
 
 export type ServiceActionState = {
@@ -32,7 +32,11 @@ export async function saveService(
     const fieldErrors: Record<string, string> = {}
     for (const issue of parsed.error.issues) {
       const field = String(issue.path[0] ?? "")
-      if (field && !fieldErrors[field]) fieldErrors[field] = issue.message
+      // List rows share one error slot, so say which row is wrong.
+      const index = field === "pricing" ? issue.path[2] : field === "links" ? issue.path[1] : null
+      const row = typeof index === "number" ? `${field === "links" ? "Link" : "Price"} ${index + 1}: ` : ""
+      const message = row + issue.message
+      if (field && !fieldErrors[field]) fieldErrors[field] = message
     }
     return { error: "Check the highlighted fields.", fieldErrors }
   }

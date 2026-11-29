@@ -71,9 +71,11 @@ don't wake the Neon database. They only fetch their inbox when it changes.
 ## Services
 
 `/dashboard/services` manages what students see on the app's Services tab.
-Each service is one of three types:
+Each service is one of four types:
 
-- **Info**: details only, e.g. a member discount and how to claim it.
+- **Perk**: a benefit students claim with their digital ID, e.g. ₱1 off
+  printing. The app lists perks on the ID tab, under the card.
+- **Info**: details and resources, e.g. Capstone Overviews.
 - **Link**: opens a page, e.g. a Google Drive folder or a form.
 - **Request desk**: students send the council a request. Answer it from the
   service's page with **Mark done** or **Decline** (a reason is required),
@@ -85,6 +87,27 @@ but the API leaves out their details and link, and refuses requests, unless
 the student's membership is approved. Status **Live** is usable, **Paused**
 is listed but switched off, and **Hidden** keeps it out of the app (drafts).
 A student can have at most 3 open requests per service.
+
+Any service can also carry:
+
+- **A list of links**, e.g. Capstone Overviews with one entry per capstone
+  (title, a note such as "BSIT 2025 · Team Lumen", and its Drive folder).
+  The app adds a search box once a list has 8 or more. Like a single link,
+  the list only goes to students allowed to use a live service; others just
+  see how many links there are.
+- **A price list with a discount**, e.g. printing at ₱3 a page with ₱1 off.
+  Prices are stored in centavos. The discount is for whoever may use the
+  service, and the price list is sent even when the service is locked, so
+  non-members see what membership would save them. The app shows the
+  discounted prices and a calculator, and members claim the discount by
+  showing their digital ID.
+
+`npm run services:seed` adds a starter set as Hidden drafts (Capstone
+Overviews, capstone consultation, peer tutoring, reviewers, print discount,
+free tools for students, certificate requests, academic concerns and a
+"Suggest a service" desk) and skips titles that already exist. It writes to
+the `DATABASE_URL` in `.env.local` unless one is exported. Add the Drive links
+and real prices from the console, then set each one Live.
 
 | Endpoint | Auth | What it does |
 | --- | --- | --- |

@@ -22,6 +22,27 @@
       "when": 1795962253179,
       "tag": "0002_services_and_flags",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795968784367,
+      "tag": "0003_service_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795969061868,
+      "tag": "0004_service_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795970289510,
+      "tag": "0005_perk_kind",
+      "breakpoints": true
     }
   ]
 }
