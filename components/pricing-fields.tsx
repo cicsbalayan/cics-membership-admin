@@ -71,6 +71,7 @@ export function PricingFields({
         >
           Add a price list
         </Button>
+        {error && <span className="text-xs text-rose">{error}</span>}
       </div>
     )
   }

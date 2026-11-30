@@ -66,6 +66,7 @@ export const kindLabels: Record<ServiceKind, string> = {
   info: "Info",
   link: "Link",
   request: "Request desk",
+  print: "Print desk",
 }
 
 export const kindHints: Record<ServiceKind, string> = {
@@ -73,6 +74,7 @@ export const kindHints: Record<ServiceKind, string> = {
   info: "Details and resources, e.g. Capstone Overviews with a list of Drive links.",
   link: "Opens a page, e.g. a Google Drive folder or a form.",
   request: "Students send the council a request and get your reply in their inbox.",
+  print: "Students upload a PDF or image to print. The price list sets the total; active members get the discount. Jobs land on Print jobs.",
 }
 
 export const audienceLabels: Record<ServiceAudience, string> = {

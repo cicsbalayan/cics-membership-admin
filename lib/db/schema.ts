@@ -253,7 +253,7 @@ export const featureFlag = pgTable("feature_flag", {
 /* ------------------------------------------------------------------ */
 
 /** info: details only. link: opens a URL. request: students send the council a request. */
-export const serviceKind = pgEnum("service_kind", ["info", "link", "request", "perk"])
+export const serviceKind = pgEnum("service_kind", ["info", "link", "request", "perk", "print"])
 
 export const serviceAudience = pgEnum("service_audience", ["everyone", "members"])
 

@@ -20,7 +20,11 @@ export function Choice<T extends string>({
       <div
         className={cn(
           "grid gap-2",
-          options.length === 4 ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"
+          options.length === 5
+            ? "sm:grid-cols-2 xl:grid-cols-5"
+            : options.length === 4
+              ? "sm:grid-cols-2 xl:grid-cols-4"
+              : "sm:grid-cols-3"
         )}
       >
         {options.map((o) => {

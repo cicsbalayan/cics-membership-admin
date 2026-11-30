@@ -6,6 +6,7 @@ import { z } from "zod"
 import { db } from "@/lib/db"
 import { service, serviceRequest, type Service, type ServiceRequest } from "@/lib/db/schema"
 import { isActiveMember } from "@/lib/notifications"
+import { printJobsFor } from "@/lib/print-jobs"
 
 /** Most open requests one student may have per service at a time. */
 export const OPEN_REQUEST_LIMIT = 3
@@ -69,7 +70,7 @@ export async function servicesFor(userId: string) {
   return { member, services: rows.map((s) => toClientService(s, member)) }
 }
 
-/** One service with the student's own requests, or null if it isn't in the app. */
+/** One service with the student's own requests or print jobs, or null if it isn't in the app. */
 export async function serviceFor(userId: string, id: string) {
   if (!z.uuid().safeParse(id).success) return null
   const [member, row] = await Promise.all([
@@ -78,16 +79,18 @@ export async function serviceFor(userId: string, id: string) {
   ])
   if (!row) return null
   const client = toClientService(row, member)
-  const requests =
+  const [requests, printJobs] = await Promise.all([
     row.kind === "request" && !client.locked
-      ? await db
+      ? db
           .select()
           .from(serviceRequest)
           .where(and(eq(serviceRequest.serviceId, id), eq(serviceRequest.userId, userId)))
           .orderBy(desc(serviceRequest.createdAt))
           .limit(20)
-      : []
-  return { member, service: client, requests: requests.map(toClientRequest) }
+      : [],
+    row.kind === "print" && !client.locked ? printJobsFor(userId, id) : [],
+  ])
+  return { member, service: client, requests: requests.map(toClientRequest), printJobs }
 }
 
 type CreateResult =

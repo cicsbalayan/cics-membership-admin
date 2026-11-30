@@ -133,7 +133,7 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
         <Choice
           label="Type"
           value={values.kind}
-          options={(["perk", "info", "link", "request"] as const).map((k) => ({
+          options={(["perk", "info", "link", "request", "print"] as const).map((k) => ({
             value: k,
             label: kindLabels[k],
             hint: kindHints[k],
@@ -167,7 +167,8 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
         <LinkFields value={values.links} error={errors.links} onChange={(l) => set("links", l)} />
         <PricingFields
           value={values.pricing}
-          audience={values.audience}
+          // A print desk's discount is always the member price, whoever may use it.
+          audience={values.kind === "print" ? "members" : values.audience}
           error={errors.pricing}
           onChange={(p) => set("pricing", p)}
         />

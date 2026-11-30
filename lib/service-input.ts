@@ -68,7 +68,7 @@ export const serviceInput = z
     summary: z.string().trim().min(3, "Add a one-line summary.").max(SERVICE_SUMMARY_MAX),
     details: z.string().trim().max(SERVICE_DETAILS_MAX).default(""),
     icon: z.enum(SERVICE_ICONS),
-    kind: z.enum(["perk", "info", "link", "request"]),
+    kind: z.enum(["perk", "info", "link", "request", "print"]),
     url: z.string().trim().max(500).default(""),
     pricing: pricingInput.nullable().default(null),
     links: linksInput,
@@ -77,6 +77,9 @@ export const serviceInput = z
     position: z.coerce.number().int().min(0).max(99).default(0),
   })
   .superRefine((v, ctx) => {
+    if (v.kind === "print" && !v.pricing) {
+      ctx.addIssue({ code: "custom", path: ["pricing"], message: "A print desk needs a price list, e.g. Black & white at ₱3 a page." })
+    }
     if (v.kind !== "link") return
     if (!isWebLink(v.url)) {
       ctx.addIssue({ code: "custom", path: ["url"], message: "Add the full link, starting with https://." })
