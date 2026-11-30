@@ -39,10 +39,7 @@ export function ServiceBadges({
   const discount = discountLabel(pricing)
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <span className={cn(chip, statusTone[status])}>
-        <span aria-hidden className="size-1.5 rounded-full bg-current" />
-        {statusLabels[status]}
-      </span>
+      <StatusChip status={status} />
       <span
         className={cn(
           chip,
@@ -58,6 +55,16 @@ export function ServiceBadges({
         </span>
       )}
       {discount && <span className={cn(chip, "border-mint/40 bg-mint/10 text-mint")}>{discount}</span>}
+    </span>
+  )
+}
+
+/** Live / Paused / Hidden with its colour; `label` renames it, e.g. "Coming soon" on the website. */
+export function StatusChip({ status, label }: { status: ServiceStatus; label?: string }) {
+  return (
+    <span className={cn(chip, statusTone[status])}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {label ?? statusLabels[status]}
     </span>
   )
 }

@@ -1,7 +1,10 @@
 import { neon } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
 
-import * as schema from "./schema"
+import * as appSchema from "./schema"
+import * as siteSchema from "./site-schema"
+
+const schema = { ...appSchema, ...siteSchema }
 
 const url = process.env.DATABASE_URL
 if (!url) {
