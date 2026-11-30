@@ -8,7 +8,8 @@ The CICS Student Council's admin console and the API behind the
   notifications to the app, run member services, flip feature flags, and
   write council letters.
 - **Mobile API** (`/api/auth/*`, `/api/v1/*`): sign-up, sign-in, membership
-  applications, the notification inbox, services and the app's switches.
+  applications, payment history, the notification inbox, services and the
+  app's switches.
 - **Member verification** (`/verify/<code>`): the page a digital ID's QR code
   opens. Public, read-only, shows whether the member is active.
 
@@ -136,6 +137,26 @@ every two minutes. Like the notification stamp, it's prerendered and cached
 (tag `flags`), and flipping a switch refreshes it at once. A missing
 `feature_flag` row means the switch is on. Every console page shows a banner
 while any switch is off.
+
+## Payment history
+
+Membership fees are recorded in [Project C.L.E.A.R](https://github.com/cicsbalayan/project-clear),
+the council's public ledger. When an officer adds a **Membership fees**
+collection there, they list the SR codes of the students who paid (one
+student, or a whole section pasted from the class list). The app's Profile →
+Payment history then shows each student the collections that name their SR
+code.
+
+| Endpoint | Auth | Returns |
+| --- | --- | --- |
+| `GET /api/v1/membership/payments` | student session | `{ srCode, payments, ledgerUrl }` |
+
+The SR code comes from the student's membership, never from the request, so a
+student only sees their own payments; a rejected application sees none. This
+admin asks C.L.E.A.R's `GET /api/v1/membership-payments` server to server with
+`CLEAR_API_URL` and `CLEAR_API_KEY` (C.L.E.A.R's `MEMBERSHIP_API_KEY`). Without
+them the endpoint answers 503 and the app says payment history isn't
+available yet.
 
 ## Letters
 
