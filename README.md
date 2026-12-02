@@ -128,9 +128,12 @@ while it's off:
 | New accounts (`signUps`) | sign-up is refused; existing accounts still sign in |
 | Membership applications (`applications`) | students can't submit or resubmit; the review queue is kept |
 | Services (`services`) | the Services tab is paused and service endpoints answer 503 |
+| Study helper (`study`) | the app hides the study helper (Classroom assignments and the AI that answers them) and shows your message |
 
 The server enforces them, so older app builds that don't know about a switch
-still get the 503 and show its message. Blocked responses look like
+still get the 503 and show its message. The study helper is the exception: it
+runs on students' phones with their own AI and Composio keys and never calls
+this server, so only the app enforces that switch. Blocked responses look like
 `{ "error": "<message>", "flag": "app" }`. The app reads all of them from
 `GET /api/v1/config` (public) on launch, on returning to the foreground and
 every two minutes. Like the notification stamp, it's prerendered and cached

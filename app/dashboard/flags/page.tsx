@@ -16,13 +16,14 @@ export default function FlagsPage() {
         <p className="max-w-3xl text-sm text-muted">
           Turn parts of the student app off without shipping a new build. The app checks
           these each time it opens and every couple of minutes while it&apos;s open. The
-          server enforces them too, so older builds can&apos;t get around a switch.
+          server enforces them too, so older builds can&apos;t get around a switch. The study
+          helper is the exception: it runs on the phone, so only the app enforces it.
         </p>
       </div>
       <Suspense
         fallback={
           <div className="grid gap-4 lg:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
+            {[0, 1, 2, 3, 4].map((i) => (
               <Skeleton key={i} className="h-64" />
             ))}
           </div>

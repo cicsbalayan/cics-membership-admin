@@ -3,7 +3,7 @@
  * the console (labels). Keys are stored in feature_flag.key and sent to the
  * app as-is, so don't rename them.
  */
-export const FLAG_KEYS = ["app", "signUps", "applications", "services"] as const
+export const FLAG_KEYS = ["app", "signUps", "applications", "services", "study"] as const
 
 export type FlagKey = (typeof FLAG_KEYS)[number]
 
@@ -41,6 +41,12 @@ export const flagInfo: Record<
     offEffect:
       "Hides every service in the app and blocks new requests. You can also pause services one by one on the Services page.",
     defaultMessage: "Services are paused for now. Please check back later.",
+  },
+  study: {
+    label: "Study helper",
+    offEffect:
+      "Hides the study helper (Classroom assignments and the AI that answers them) and stops any chat in progress. It runs on students' phones with their own AI keys, so the app enforces this switch, not the server.",
+    defaultMessage: "The study helper is paused by the council for now. Please check back later.",
   },
 }
 
