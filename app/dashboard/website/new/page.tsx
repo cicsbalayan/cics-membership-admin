@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "New website service" }
 export default function NewWebsiteServicePage() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/website" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/website" className="eyebrow text-xs text-muted hover:text-navy">
         ← Website services
       </Link>
       <PageHeader kicker="New website service" title="Add a service to the website" />

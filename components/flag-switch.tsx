@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 
 import { updateFlag } from "@/app/dashboard/flags/actions"
-import { Button, Hud } from "@/components/ui"
+import { Button, Panel } from "@/components/ui"
 import { FLAG_MESSAGE_MAX, flagInfo } from "@/lib/flag-info"
 import type { FlagRow } from "@/lib/flags"
 import { cn, formatDateTime } from "@/lib/utils"
@@ -40,10 +40,10 @@ export function FlagSwitch({ flag }: { flag: FlagRow }) {
   const messageChanged = message.trim() !== savedMessage.trim()
 
   return (
-    <Hud
+    <Panel
       className={cn(
         "flex flex-col gap-4",
-        !enabled && "border-rose/40 shadow-[0_0_0_1px_rgb(255_95_122/0.2)]"
+        !enabled && "border-red/35 bg-[linear-gradient(var(--red-tint),var(--surface)_70%)]"
       )}
     >
       <div className="flex items-start justify-between gap-4">
@@ -59,28 +59,26 @@ export function FlagSwitch({ flag }: { flag: FlagRow }) {
           disabled={pending}
           onClick={toggle}
           className={cn(
-            "relative mt-1 h-7 w-12 shrink-0 rounded-full border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-cyan/60 disabled:opacity-60",
-            enabled ? "border-mint/60 bg-mint/25" : "border-rose/50 bg-rose/15"
+            "relative mt-1 h-7 w-12 shrink-0 rounded-full shadow-well transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-navy/25 disabled:opacity-60",
+            enabled ? "bg-green" : "bg-ink/20"
           )}
         >
           <span
             aria-hidden
             className={cn(
-              "absolute top-0.5 size-5.5 rounded-full transition-all",
-              enabled
-                ? "left-[calc(100%-1.5rem)] bg-mint shadow-[0_0_12px_var(--mint)]"
-                : "left-0.5 bg-rose"
+              "absolute top-0.75 size-5.5 rounded-full bg-white shadow-raised transition-all",
+              enabled ? "left-[calc(100%-1.6rem)]" : "left-0.75"
             )}
           />
         </button>
       </div>
 
-      <p className={cn("readout text-[11px]", enabled ? "text-mint" : "text-rose")}>
+      <p className={cn("eyebrow text-[11px]", enabled ? "text-green" : "text-red")}>
         {pending ? "Saving…" : enabled ? "On · students can use it" : "Off · switched off for students"}
       </p>
 
       <label className="flex flex-col gap-1.5">
-        <span className="readout text-[11px] text-muted">
+        <span className="text-[13px] font-medium text-ink">
           Message students see while it&apos;s off
         </span>
         <textarea
@@ -89,7 +87,7 @@ export function FlagSwitch({ flag }: { flag: FlagRow }) {
           maxLength={FLAG_MESSAGE_MAX}
           rows={2}
           placeholder={info.defaultMessage}
-          className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+          className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
         />
       </label>
 
@@ -100,7 +98,7 @@ export function FlagSwitch({ flag }: { flag: FlagRow }) {
             : "Never changed"}
         </span>
         <span className="flex items-center gap-3">
-          {error && <span className="text-rose">{error}</span>}
+          {error && <span className="text-red">{error}</span>}
           {messageChanged && (
             <Button
               variant="outline"
@@ -113,6 +111,6 @@ export function FlagSwitch({ flag }: { flag: FlagRow }) {
           )}
         </span>
       </div>
-    </Hud>
+    </Panel>
   )
 }

@@ -22,14 +22,14 @@ export function QuoteBreakdown({
       </Line>
       <Line label={`${peso(quote.unitPrice)} / ${unit}`}>{peso(quote.subtotal)}</Line>
       {quote.discount > 0 ? (
-        <Line label={`Member discount, ${peso(quote.unitDiscount)} off / ${unit}`} tone="text-mint">
+        <Line label={`Member discount, ${peso(quote.unitDiscount)} off / ${unit}`} tone="text-green">
           −{peso(quote.discount)}
         </Line>
       ) : (
         !member && <p className="text-xs text-muted">Not an active member, so no discount.</p>
       )}
       <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
-        <dt className="readout text-[11px] text-muted">Total to pay</dt>
+        <dt className="eyebrow text-[11px] text-muted">Total to pay</dt>
         <dd className="font-mono text-2xl font-semibold tabular-nums">{peso(quote.total)}</dd>
       </div>
     </dl>

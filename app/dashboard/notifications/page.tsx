@@ -3,7 +3,7 @@ import { Suspense } from "react"
 
 import { DeleteNotificationButton } from "@/components/delete-notification-button"
 import { NotificationComposer } from "@/components/notification-composer"
-import { EmptyState, Hud, PageHeader, Skeleton } from "@/components/ui"
+import { EmptyState, Panel, PageHeader, Skeleton } from "@/components/ui"
 import { audienceLabels, kindLabels } from "@/lib/notification-labels"
 import { listSent, listStudents, type SentNotification } from "@/lib/notifications"
 import { requireAdmin } from "@/lib/session"
@@ -21,7 +21,7 @@ export default function NotificationsPage({
         <Composer searchParams={searchParams} />
       </Suspense>
       <section className="flex flex-col gap-4">
-        <h2 className="readout text-xs text-cyan">Sent</h2>
+        <h2 className="eyebrow text-xs text-navy">Sent</h2>
         <Suspense fallback={<Skeleton className="h-64" />}>
           <History />
         </Suspense>
@@ -75,16 +75,16 @@ function SentCard({ n }: { n: SentNotification }) {
     : audienceLabels[n.audience]
 
   return (
-    <Hud className="flex flex-col gap-2">
+    <Panel className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="readout rounded border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 text-[10px] text-cyan">
+        <span className="eyebrow rounded border border-navy/40 bg-navy/10 px-1.5 py-0.5 text-[10px] text-navy">
           {kindLabels[n.kind]}
         </span>
         <span
           className={
             direct
-              ? "readout rounded border border-violet/50 bg-violet/10 px-1.5 py-0.5 text-[10px] text-violet"
-              : "readout rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted"
+              ? "eyebrow rounded border border-gold/50 bg-gold-tint px-1.5 py-0.5 text-[10px] text-gold-ink"
+              : "eyebrow rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted"
           }
         >
           {direct ? "Personal" : audienceLabels[n.audience]}
@@ -95,15 +95,15 @@ function SentCard({ n }: { n: SentNotification }) {
       <p className="text-sm whitespace-pre-line break-words text-muted">{n.body}</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
         <span>
-          To <span className="text-text">{to}</span> · by {n.senderName ?? "a former admin"} ·
+          To <span className="text-ink">{to}</span> · by {n.senderName ?? "a former admin"} ·
           read by{" "}
-          <span className="font-mono text-text">
+          <span className="font-mono text-ink">
             {n.readCount}
             {direct ? `/${n.recipients.length}` : ""}
           </span>
         </span>
         <DeleteNotificationButton id={n.id} />
       </div>
-    </Hud>
+    </Panel>
   )
 }

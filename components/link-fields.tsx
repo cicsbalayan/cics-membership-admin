@@ -22,7 +22,7 @@ export function LinkFields({
   if (!value) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <span className="readout text-[11px] text-muted">List of links</span>
+        <span className="eyebrow text-[11px] text-muted">List of links</span>
         <p className="text-sm text-muted">
           Add several links students can open, e.g. each capstone and its Drive folder, or a set of
           reviewers. Members-only links stay hidden from non-members.
@@ -45,7 +45,7 @@ export function LinkFields({
 
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="readout mb-2 text-[11px] text-muted">
+      <legend className="eyebrow mb-2 text-[11px] text-muted">
         List of links · {value.length}/{LINKS_MAX}
       </legend>
 
@@ -112,7 +112,7 @@ export function LinkFields({
         ))}
       </div>
 
-      {error && <span className="text-xs text-rose">{error}</span>}
+      {error && <span className="text-xs text-red">{error}</span>}
 
       <div className="flex flex-wrap gap-2">
         {value.length < LINKS_MAX && (

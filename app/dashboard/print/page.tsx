@@ -4,7 +4,7 @@ import { Suspense } from "react"
 
 import { PriceCalculator } from "@/components/print/price-calculator"
 import { PrintStatus, fileLifeLabel } from "@/components/print/print-status"
-import { EmptyState, Hud, PageHeader, Skeleton } from "@/components/ui"
+import { EmptyState, Panel, PageHeader, Skeleton } from "@/components/ui"
 import { listPrintDesks, listPrintJobs, printJobCounts, type PrintJobRow } from "@/lib/print-admin"
 import { effectiveStatus } from "@/lib/print-jobs"
 import { peso } from "@/lib/service-info"
@@ -40,7 +40,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/dashboard/print">, "searc
       href={href}
       className={cn(
         "rounded-md px-3 py-1.5 text-sm font-medium",
-        on ? "bg-cyan/10 text-text ring-1 ring-cyan/40" : "text-muted hover:text-text"
+        on ? "bg-navy/10 text-ink ring-1 ring-navy/40" : "text-muted hover:text-ink"
       )}
     >
       {label}
@@ -88,7 +88,7 @@ function JobCard({ row }: { row: PrintJobRow }) {
   const available = !!j.fileId && j.fileExpiresAt > new Date()
   return (
     <Link href={`/dashboard/print/${j.id}`} className="block">
-      <Hud className="flex flex-col gap-2 transition-colors hover:border-cyan/50">
+      <Panel className="flex flex-col gap-2 transition-colors hover:border-navy/50">
         <div className="flex flex-wrap items-center gap-2">
           <PrintStatus status={status} />
           <span className="font-semibold">{row.studentName}</span>
@@ -110,7 +110,7 @@ function JobCard({ row }: { row: PrintJobRow }) {
             {fileLifeLabel(j.fileExpiresAt, available)}
           </span>
         </div>
-      </Hud>
+      </Panel>
     </Link>
   )
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import { Suspense } from "react"
 
-import { Readout, Skeleton } from "@/components/ui"
+import { Eyebrow, Skeleton } from "@/components/ui"
 import { getByVerifyCode } from "@/lib/admin-data"
 import { cn, formatDate, yearLevelLabel } from "@/lib/utils"
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Verify member" }
 export default function VerifyPage({ params }: PageProps<"/verify/[code]">) {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="hud w-full max-w-md p-7">
+      <div className="panel w-full max-w-md p-7">
         <div className="flex items-center gap-3">
           <Image
             src="/brand-icon.png"
@@ -22,7 +22,7 @@ export default function VerifyPage({ params }: PageProps<"/verify/[code]">) {
             className="size-11 rounded-[12px]"
           />
           <div>
-            <p className="readout text-[11px] text-cyan">Member verification</p>
+            <p className="eyebrow text-[11px] text-navy">Member verification</p>
             <p className="text-sm text-muted">CICS Student Council · BatStateU TNEU Balayan</p>
           </div>
         </div>
@@ -44,20 +44,20 @@ async function Result({ params }: { params: PageProps<"/verify/[code]">["params"
       <div
         className={cn(
           "flex items-center gap-3 rounded-lg border p-4",
-          active ? "border-mint/40 bg-mint/10" : "border-rose/40 bg-rose/10"
+          active ? "border-green/40 bg-green-tint" : "border-red/40 bg-red-tint"
         )}
       >
         <span
           aria-hidden
           className={cn(
             "grid size-9 place-items-center rounded-full text-lg font-bold",
-            active ? "bg-mint text-[#03140c]" : "bg-rose text-white"
+            active ? "bg-green text-white" : "bg-red text-white"
           )}
         >
           {active ? "✓" : "!"}
         </span>
         <div>
-          <p className={cn("font-semibold", active ? "text-mint" : "text-rose")}>
+          <p className={cn("font-semibold", active ? "text-green" : "text-red")}>
             {active ? "Active CICS member" : m ? "Membership not active" : "No member found"}
           </p>
           <p className="text-xs text-muted">
@@ -73,25 +73,25 @@ async function Result({ params }: { params: PageProps<"/verify/[code]">["params"
       {m && (
         <dl className="mt-5 grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <dt><Readout>Name</Readout></dt>
+            <dt><Eyebrow>Name</Eyebrow></dt>
             <dd className="mt-1 text-lg font-semibold">{m.fullName}</dd>
           </div>
           <div>
-            <dt><Readout>Member no.</Readout></dt>
-            <dd className="mt-1 font-mono text-cyan">{m.memberNo ?? "—"}</dd>
+            <dt><Eyebrow>Member no.</Eyebrow></dt>
+            <dd className="mt-1 font-mono text-navy">{m.memberNo ?? "—"}</dd>
           </div>
           <div>
-            <dt><Readout>Academic year</Readout></dt>
+            <dt><Eyebrow>Academic year</Eyebrow></dt>
             <dd className="mt-1">{m.academicYear}</dd>
           </div>
           <div>
-            <dt><Readout>Program</Readout></dt>
+            <dt><Eyebrow>Program</Eyebrow></dt>
             <dd className="mt-1">
               {m.program}, {yearLevelLabel(m.yearLevel)}
             </dd>
           </div>
           <div>
-            <dt><Readout>Member since</Readout></dt>
+            <dt><Eyebrow>Member since</Eyebrow></dt>
             <dd className="mt-1">{m.reviewedAt ? formatDate(m.reviewedAt) : "—"}</dd>
           </div>
         </dl>

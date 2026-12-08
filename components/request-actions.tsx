@@ -28,7 +28,7 @@ export function RequestActions({ id }: { id: string }) {
         maxLength={REQUEST_REPLY_MAX}
         rows={2}
         placeholder="Reply to the student (needed when declining), e.g. Ready for pickup at the council office."
-        className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+        className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
       />
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="approve" className="h-8 px-3 text-xs" disabled={pending} onClick={() => resolve("done")}>
@@ -37,7 +37,7 @@ export function RequestActions({ id }: { id: string }) {
         <Button variant="danger" className="h-8 px-3 text-xs" disabled={pending} onClick={() => resolve("declined")}>
           Decline
         </Button>
-        {error && <span className="text-xs text-rose">{error}</span>}
+        {error && <span className="text-xs text-red">{error}</span>}
       </div>
     </div>
   )

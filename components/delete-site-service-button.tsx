@@ -11,7 +11,7 @@ export function DeleteSiteServiceButton({ id }: { id: string }) {
 
   return (
     <span className="flex items-center gap-2">
-      {error && <span className="text-xs text-rose">{error}</span>}
+      {error && <span className="text-xs text-red">{error}</span>}
       <Button
         variant="danger"
         disabled={pending}

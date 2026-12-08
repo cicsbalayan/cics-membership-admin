@@ -4,26 +4,27 @@ import type { MembershipStatus } from "@/lib/db/schema"
 import { cn } from "@/lib/utils"
 
 const buttonBase =
-  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-cyan/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4"
+  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition outline-none focus-visible:ring-[3px] focus-visible:ring-navy/25 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4"
 
+/** Pressable keys, like the app's buttons: navy primary, white secondary. */
 export const buttonStyles = {
   primary: cn(
     buttonBase,
-    "bg-cobalt text-white shadow-[0_0_0_1px_var(--cobalt),0_10px_30px_-10px_var(--cobalt)] hover:brightness-115"
+    "bg-navy text-white shadow-key hover:bg-navy-hi active:bg-navy-lo active:shadow-key-pressed"
   ),
   outline: cn(
     buttonBase,
-    "border border-line-strong bg-room/40 text-text hover:border-cyan/60 hover:text-cyan"
+    "border border-line-strong bg-surface text-ink shadow-raised hover:bg-sunken active:shadow-raised-pressed"
   ),
   approve: cn(
     buttonBase,
-    "bg-mint text-[#03140c] shadow-[0_10px_30px_-12px_var(--mint)] hover:brightness-110"
+    "bg-green text-white shadow-key-green hover:brightness-110 active:shadow-key-pressed"
   ),
   danger: cn(
     buttonBase,
-    "border border-rose/50 bg-rose/10 text-rose hover:bg-rose/20"
+    "border border-red/25 bg-red-tint text-red hover:border-red/45 active:shadow-raised-pressed"
   ),
-  ghost: cn(buttonBase, "text-muted hover:bg-white/5 hover:text-text"),
+  ghost: cn(buttonBase, "text-muted hover:bg-ink/5 hover:text-ink"),
 }
 
 export function Button({
@@ -34,17 +35,18 @@ export function Button({
   return <button className={cn(buttonStyles[variant], className)} {...props} />
 }
 
-export function Hud({
+/** A white surface resting on the canvas. */
+export function Panel({
   className,
   children,
 }: {
   className?: string
   children: ReactNode
 }) {
-  return <section className={cn("hud p-5 sm:p-6", className)}>{children}</section>
+  return <section className={cn("panel p-5 sm:p-6", className)}>{children}</section>
 }
 
-export function Readout({
+export function Eyebrow({
   className,
   children,
 }: {
@@ -52,7 +54,7 @@ export function Readout({
   children: ReactNode
 }) {
   return (
-    <p className={cn("readout text-xs text-muted", className)}>{children}</p>
+    <p className={cn("eyebrow text-[11px] text-muted", className)}>{children}</p>
   )
 }
 
@@ -68,11 +70,11 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="readout flex items-center gap-3 text-xs text-cyan">
-          <span aria-hidden className="h-px w-8 bg-cyan" />
+        <p className="eyebrow flex items-center gap-2 text-[11px] text-muted">
+          <span aria-hidden className="h-[3px] w-5 rounded-full bg-gold" />
           {kicker}
         </p>
-        <h1 className="type-title mt-3 text-3xl sm:text-4xl">{title}</h1>
+        <h1 className="type-title mt-2 text-[28px] sm:text-[32px]">{title}</h1>
       </div>
       {children}
     </div>
@@ -80,16 +82,16 @@ export function PageHeader({
 }
 
 const statusStyles: Record<MembershipStatus, string> = {
-  pending: "border-amber/40 bg-amber/10 text-amber",
-  approved: "border-mint/40 bg-mint/10 text-mint",
-  rejected: "border-rose/40 bg-rose/10 text-rose",
+  pending: "border-amber/20 bg-amber-tint text-amber",
+  approved: "border-green/20 bg-green-tint text-green",
+  rejected: "border-red/20 bg-red-tint text-red",
 }
 
 export function StatusBadge({ status }: { status: MembershipStatus }) {
   return (
     <span
       className={cn(
-        "readout inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize",
         statusStyles[status]
       )}
     >
@@ -108,14 +110,15 @@ export function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="readout text-[11px] text-muted">{label}</span>
+      <span className="text-[13px] font-medium text-ink">{label}</span>
       {children}
     </label>
   )
 }
 
+/** Inputs are pressed into the page, and lift to white while focused. */
 export const inputStyles =
-  "h-10 w-full rounded-md border border-line-strong bg-room/60 px-3 text-sm text-text placeholder:text-muted/60 outline-none transition-colors focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+  "h-10 w-full rounded-[10px] border border-line-strong bg-sunken px-3 text-sm text-ink shadow-well placeholder:text-faint outline-none transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(inputStyles, className)} {...props} />
@@ -125,14 +128,14 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn("animate-pulse rounded-md bg-white/[0.06]", className)}
+      className={cn("animate-pulse rounded-[14px] bg-ink/[0.06]", className)}
     />
   )
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center text-sm text-muted">
+    <div className="rounded-xl border border-dashed border-line-strong bg-sunken px-6 py-12 text-center text-sm text-muted">
       {children}
     </div>
   )

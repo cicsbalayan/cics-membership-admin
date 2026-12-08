@@ -10,18 +10,18 @@ import { discountLabel, kindLabels, requestStatusLabels, statusLabels } from "@/
 import { cn } from "@/lib/utils"
 
 const statusTone: Record<ServiceStatus, string> = {
-  live: "border-mint/40 bg-mint/10 text-mint",
-  paused: "border-amber/40 bg-amber/10 text-amber",
+  live: "border-green/40 bg-green-tint text-green",
+  paused: "border-amber/40 bg-amber-tint text-amber",
   hidden: "border-line-strong text-muted",
 }
 
 const requestTone: Record<ServiceRequestStatus, string> = {
-  open: "border-cyan/40 bg-cyan/10 text-cyan",
-  done: "border-mint/40 bg-mint/10 text-mint",
-  declined: "border-rose/40 bg-rose/10 text-rose",
+  open: "border-navy/40 bg-navy/10 text-navy",
+  done: "border-green/40 bg-green-tint text-green",
+  declined: "border-red/40 bg-red-tint text-red",
 }
 
-const chip = "readout inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10px]"
+const chip = "eyebrow inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10px]"
 
 export function ServiceBadges({
   status,
@@ -43,18 +43,18 @@ export function ServiceBadges({
       <span
         className={cn(
           chip,
-          audience === "members" ? "border-violet/50 bg-violet/10 text-violet" : "border-line-strong text-muted"
+          audience === "members" ? "border-gold/50 bg-gold-tint text-gold-ink" : "border-line-strong text-muted"
         )}
       >
         {audience === "members" ? "Members only" : "Everyone"}
       </span>
       <span className={cn(chip, "border-line-strong text-muted")}>{kindLabels[kind]}</span>
       {!!links?.length && (
-        <span className={cn(chip, "border-cyan/40 bg-cyan/10 text-cyan")}>
+        <span className={cn(chip, "border-navy/40 bg-navy/10 text-navy")}>
           {links.length} {links.length === 1 ? "link" : "links"}
         </span>
       )}
-      {discount && <span className={cn(chip, "border-mint/40 bg-mint/10 text-mint")}>{discount}</span>}
+      {discount && <span className={cn(chip, "border-green/40 bg-green-tint text-green")}>{discount}</span>}
     </span>
   )
 }

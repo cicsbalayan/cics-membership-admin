@@ -3,17 +3,17 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { Button, Field, Hud, inputStyles } from "@/components/ui"
+import { Button, Field, Panel as Surface, inputStyles } from "@/components/ui"
 import { BRIEF_MAX, PAPERS, SIGNERS_MAX, type LetterBody, type Paper } from "@/lib/letters/model"
 import { cn } from "@/lib/utils"
 
 /** Side panels of the letter editor. Screen only: printing shows just the page. */
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function ToolPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Hud className="flex flex-col gap-3 p-4 sm:p-5">
-      <h2 className="readout text-[11px] text-cyan">{title}</h2>
+    <Surface className="flex flex-col gap-3 p-4 sm:p-5">
+      <h2 className="eyebrow text-[11px] text-navy">{title}</h2>
       {children}
-    </Hud>
+    </Surface>
   )
 }
 
@@ -29,19 +29,19 @@ export function DraftPanel(props: {
 }) {
   if (!props.ready) {
     return (
-      <Panel title="Write with Gemini">
+      <ToolPanel title="Write with Gemini">
         <p className="text-sm text-muted">
           Gemini can draft the whole letter from a few lines.{" "}
-          <Link href="/dashboard/integrations" className="text-cyan underline">
+          <Link href="/dashboard/integrations" className="text-navy underline">
             Set up Gemini
           </Link>{" "}
           first; it takes a minute.
         </p>
-      </Panel>
+      </ToolPanel>
     )
   }
   return (
-    <Panel title="Write with Gemini">
+    <ToolPanel title="Write with Gemini">
       <textarea
         value={props.brief}
         maxLength={BRIEF_MAX}
@@ -64,13 +64,13 @@ export function DraftPanel(props: {
           </Button>
         )}
       </div>
-    </Panel>
+    </ToolPanel>
   )
 }
 
 export function LayoutPanel({ body, setBody }: { body: LetterBody; setBody: (b: LetterBody) => void }) {
   return (
-    <Panel title="Page">
+    <ToolPanel title="Page">
       <Field label="Paper">
         <select
           value={body.paper}
@@ -109,7 +109,7 @@ export function LayoutPanel({ body, setBody }: { body: LetterBody; setBody: (b: 
         <li>Enter adds a paragraph or line; Backspace on an empty one removes it.</li>
         <li>Signatures are left blank for signing by hand.</li>
       </ul>
-    </Panel>
+    </ToolPanel>
   )
 }
 
@@ -124,9 +124,9 @@ export function ActionsPanel(props: {
   busy: boolean
 }) {
   return (
-    <Panel title="Print and share">
+    <ToolPanel title="Print and share">
       {props.pages > 1 && (
-        <p className="rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-amber">
+        <p className="rounded-md border border-amber/40 bg-amber-tint px-3 py-2 text-xs text-amber">
           This letter runs onto {props.pages} pages. Shorten it, put the signatures side by side, or pick longer paper.
         </p>
       )}
@@ -139,14 +139,14 @@ export function ActionsPanel(props: {
         </Button>
       ) : (
         <p className="text-xs text-muted">
-          <Link href="/dashboard/integrations" className="text-cyan underline">
+          <Link href="/dashboard/integrations" className="text-navy underline">
             Connect Google
           </Link>{" "}
           to save letters as Google Docs.
         </p>
       )}
       {props.docUrl && (
-        <a href={props.docUrl} target="_blank" rel="noreferrer" className="text-sm text-cyan underline">
+        <a href={props.docUrl} target="_blank" rel="noreferrer" className="text-sm text-navy underline">
           Open the Google Doc
         </a>
       )}
@@ -158,6 +158,6 @@ export function ActionsPanel(props: {
           Delete
         </Button>
       </div>
-    </Panel>
+    </ToolPanel>
   )
 }

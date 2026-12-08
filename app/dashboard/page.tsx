@@ -4,9 +4,9 @@ import { Suspense } from "react"
 
 import {
   EmptyState,
-  Hud,
+  Panel,
   PageHeader,
-  Readout,
+  Eyebrow,
   Skeleton,
   StatusBadge,
   buttonStyles,
@@ -38,32 +38,35 @@ async function Overview() {
   const maxYear = Math.max(1, ...stats.years)
 
   const tiles = [
-    { label: "Active members", value: stats.status.approved, tone: "text-mint" },
-    { label: "Pending review", value: stats.status.pending, tone: "text-amber" },
-    { label: "Rejected", value: stats.status.rejected, tone: "text-rose" },
-    { label: "Student accounts", value: stats.accounts, tone: "text-cyan" },
+    { label: "Active members", value: stats.status.approved, tone: "bg-green" },
+    { label: "Pending review", value: stats.status.pending, tone: "bg-amber" },
+    { label: "Rejected", value: stats.status.rejected, tone: "bg-red" },
+    { label: "Student accounts", value: stats.accounts, tone: "bg-navy" },
   ]
 
   return (
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <Hud key={tile.label} className="p-4 sm:p-5">
-            <Readout>{tile.label}</Readout>
-            <p className={cn("mt-2 font-mono text-4xl font-semibold tabular-nums", tile.tone)}>
-              {String(tile.value).padStart(2, "0")}
+          <Panel key={tile.label} className="p-4 sm:p-5">
+            <p className="flex items-center gap-2 text-sm font-medium text-muted">
+              <span aria-hidden className={cn("size-2 rounded-full", tile.tone)} />
+              {tile.label}
             </p>
-          </Hud>
+            <p className="mt-3 text-[34px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+              {tile.value.toLocaleString("en-PH")}
+            </p>
+          </Panel>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Hud>
+        <Panel>
           <div className="flex items-center justify-between gap-3">
-            <Readout>Waiting for review</Readout>
+            <Eyebrow>Waiting for review</Eyebrow>
             <Link
               href="/dashboard/applications?status=pending"
-              className="text-sm font-medium text-cyan hover:underline"
+              className="text-sm font-medium text-navy hover:underline"
             >
               View all
             </Link>
@@ -95,28 +98,28 @@ async function Overview() {
               ))}
             </ul>
           )}
-        </Hud>
+        </Panel>
 
-        <Hud>
-          <Readout>Members by year level</Readout>
+        <Panel>
+          <Eyebrow>Members by year level</Eyebrow>
           <p className="mt-1 text-xs text-muted">AY {currentAcademicYear()}</p>
           <ul className="mt-5 flex flex-col gap-4">
             {stats.years.map((n, i) => (
               <li key={i}>
                 <div className="flex justify-between text-sm">
                   <span>{yearLevelLabel(i + 1)}</span>
-                  <span className="font-mono tabular-nums text-muted">{n}</span>
+                  <span className="font-medium tabular-nums text-muted">{n}</span>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/[0.06]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-cobalt to-cyan shadow-[0_0_12px_var(--cyan)]"
+                    className="h-full rounded-full bg-navy"
                     style={{ width: `${(n / maxYear) * 100}%` }}
                   />
                 </div>
               </li>
             ))}
           </ul>
-        </Hud>
+        </Panel>
       </div>
     </>
   )

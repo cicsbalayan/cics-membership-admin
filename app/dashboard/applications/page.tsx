@@ -45,15 +45,15 @@ async function Applications({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Status" className="flex gap-1 rounded-lg border border-line bg-panel p-1">
+        <nav aria-label="Status" className="flex gap-1 rounded-lg border border-line bg-surface p-1">
           {tabs.map((tab) => (
             <Link
               key={tab.value}
               href={{ pathname: "/dashboard/applications", query: { status: tab.value, ...(q ? { q } : {}) } }}
               aria-current={status === tab.value ? "page" : undefined}
               className={cn(
-                "readout rounded-md px-3 py-1.5 text-xs transition-colors",
-                status === tab.value ? "bg-cyan text-[#031018]" : "text-muted hover:text-text"
+                "eyebrow rounded-md px-3 py-1.5 text-xs transition-colors",
+                status === tab.value ? "bg-navy text-white" : "text-muted hover:text-ink"
               )}
             >
               {tab.label}

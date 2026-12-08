@@ -21,7 +21,7 @@ export function LoginForm() {
 
   return (
     <form
-      className="mt-6 flex flex-col gap-4"
+      className="flex flex-col gap-4"
       action={(form) =>
         start(async () => {
           setError("")
@@ -44,7 +44,7 @@ export function LoginForm() {
         <Input name="password" type="password" autoComplete="current-password" required />
       </Field>
       {error && (
-        <p role="alert" className="text-sm text-rose">
+        <p role="alert" className="text-sm text-red">
           {error}
         </p>
       )}

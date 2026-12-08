@@ -11,7 +11,7 @@ import {
   startComposioSignIn,
   adoptComposioCli,
 } from "@/app/dashboard/integrations/actions"
-import { Button, Hud } from "@/components/ui"
+import { Button, Panel } from "@/components/ui"
 import type { GoogleToolkit, IntegrationStatus } from "@/lib/integrations/store"
 import { cn } from "@/lib/utils"
 
@@ -120,7 +120,7 @@ export function ComposioCard(props: {
   }
 
   return (
-    <Hud className="flex flex-col gap-4">
+    <Panel className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Composio</h2>
@@ -130,13 +130,13 @@ export function ComposioCard(props: {
       </div>
 
       {status.broken && (
-        <p className="rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
+        <p className="rounded-md border border-amber/40 bg-amber-tint px-3 py-2 text-sm text-amber">
           The saved sign-in can&apos;t be read any more (the server secret changed). Sign in again.
         </p>
       )}
 
       {status.source ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-room/40 px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-sunken px-3 py-2.5">
           <span className="text-sm">
             {status.source === "env" ? "Using COMPOSIO_API_KEY from the server" : `Signed in as ${status.account || "Composio user"}`}
           </span>
@@ -160,13 +160,13 @@ export function ComposioCard(props: {
       )}
 
       {waiting && (
-        <div className="flex flex-col gap-2 rounded-md border border-cyan/40 bg-cyan/5 px-3 py-2.5 text-sm">
+        <div className="flex flex-col gap-2 rounded-md border border-navy/40 bg-navy/5 px-3 py-2.5 text-sm">
           <span className="flex items-center gap-2">
-            <span aria-hidden className="size-2 animate-pulse rounded-full bg-cyan" />
+            <span aria-hidden className="size-2 animate-pulse rounded-full bg-navy" />
             {waiting.label}
           </span>
           <span className="flex gap-3 text-xs">
-            <a href={waiting.url} target="_blank" rel="noreferrer" className="text-cyan underline">
+            <a href={waiting.url} target="_blank" rel="noreferrer" className="text-navy underline">
               Open the page again
             </a>
             <button type="button" className="text-muted underline" onClick={() => stop.current()}>
@@ -207,8 +207,8 @@ export function ComposioCard(props: {
         </ul>
       )}
 
-      {(error || props.googleError) && <p className="text-sm text-rose">{error ?? props.googleError}</p>}
-    </Hud>
+      {(error || props.googleError) && <p className="text-sm text-red">{error ?? props.googleError}</p>}
+    </Panel>
   )
 }
 
@@ -216,7 +216,7 @@ export function StatusDot({ on }: { on: boolean }) {
   return (
     <span
       aria-label={on ? "Connected" : "Not connected"}
-      className={cn("inline-block size-2.5 shrink-0 rounded-full", on ? "bg-mint shadow-[0_0_10px_var(--mint)]" : "bg-muted/40")}
+      className={cn("inline-block size-2.5 shrink-0 rounded-full", on ? "bg-green ring-4 ring-green/15" : "bg-ink/20")}
     />
   )
 }

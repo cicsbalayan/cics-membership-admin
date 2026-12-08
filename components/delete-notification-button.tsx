@@ -12,7 +12,7 @@ export function DeleteNotificationButton({ id }: { id: string }) {
 
   return (
     <span className="flex items-center gap-2">
-      {error && <span className="text-xs text-rose">{error}</span>}
+      {error && <span className="text-xs text-red">{error}</span>}
       <button
         type="button"
         disabled={deleting}
@@ -22,7 +22,7 @@ export function DeleteNotificationButton({ id }: { id: string }) {
           }
           startDelete(async () => setError((await deleteNotification(id)).error))
         }}
-        className={cn(buttonStyles.ghost, "h-8 px-2.5 text-xs hover:text-rose")}
+        className={cn(buttonStyles.ghost, "h-8 px-2.5 text-xs hover:text-red")}
       >
         {deleting ? "Deleting…" : "Delete"}
       </button>

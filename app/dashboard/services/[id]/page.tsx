@@ -7,7 +7,7 @@ import { DeleteServiceButton } from "@/components/delete-service-button"
 import { RequestActions } from "@/components/request-actions"
 import { RequestBadge, ServiceBadges } from "@/components/service-badges"
 import { ServiceForm } from "@/components/service-form"
-import { EmptyState, Hud, PageHeader, Skeleton } from "@/components/ui"
+import { EmptyState, Panel, PageHeader, Skeleton } from "@/components/ui"
 import { getService, listRequests, type RequestRow } from "@/lib/service-admin"
 import { requireAdmin } from "@/lib/session"
 import { formatDateTime } from "@/lib/utils"
@@ -20,7 +20,7 @@ export default function ServicePage({
 }: PageProps<"/dashboard/services/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/services" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/services" className="eyebrow text-xs text-muted hover:text-navy">
         ← Services
       </Link>
       <Suspense fallback={<Skeleton className="h-[40rem]" />}>
@@ -52,7 +52,7 @@ async function ServiceDetail({
 
       {(service.kind === "request" || requests.length > 0) && (
         <section className="flex flex-col gap-4">
-          <h2 className="readout text-xs text-cyan">
+          <h2 className="eyebrow text-xs text-navy">
             Requests · {open} open · {requests.length} total
           </h2>
           {requests.length === 0 ? (
@@ -77,7 +77,7 @@ async function ServiceDetail({
 
 function RequestCard({ r }: { r: RequestRow }) {
   return (
-    <Hud className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <RequestBadge status={r.status} />
         <span className="font-semibold">{r.studentName}</span>
@@ -97,7 +97,7 @@ function RequestCard({ r }: { r: RequestRow }) {
           {r.reply ? (
             <>
               {" · "}
-              <span className="text-text">{r.reply}</span>
+              <span className="text-ink">{r.reply}</span>
             </>
           ) : null}
         </p>
@@ -105,11 +105,11 @@ function RequestCard({ r }: { r: RequestRow }) {
       {r.membershipId && (
         <Link
           href={`/dashboard/applications/${r.membershipId}`}
-          className="self-start text-xs text-cyan hover:underline"
+          className="self-start text-xs text-navy hover:underline"
         >
           View membership
         </Link>
       )}
-    </Hud>
+    </Panel>
   )
 }

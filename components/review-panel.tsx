@@ -49,12 +49,12 @@ export function ReviewPanel({
           </Button>
         )}
       </div>
-      {approveResult.error && <p className="text-sm text-rose">{approveResult.error}</p>}
+      {approveResult.error && <p className="text-sm text-red">{approveResult.error}</p>}
 
       {showReject && status !== "rejected" && (
         <form action={reject} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1.5">
-            <span className="readout text-[11px] text-muted">
+            <span className="eyebrow text-[11px] text-muted">
               Reason (the student sees this)
             </span>
             <textarea
@@ -62,10 +62,10 @@ export function ReviewPanel({
               required
               rows={3}
               placeholder="e.g. SR code doesn't match our records. Please check and resubmit."
-              className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+              className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
             />
           </label>
-          {rejectState.error && <p className="text-sm text-rose">{rejectState.error}</p>}
+          {rejectState.error && <p className="text-sm text-red">{rejectState.error}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={rejecting} className={buttonStyles.danger}>
               {rejecting ? "Saving…" : rejectLabel}

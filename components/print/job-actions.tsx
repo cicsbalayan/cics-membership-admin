@@ -42,7 +42,7 @@ export function JobActions({ id, status }: { id: string; status: PrintJobStatus 
         rows={2}
         onChange={(e) => setReply(e.target.value)}
         placeholder="Message to the student (needed to decline), e.g. Pick it up after 3 PM."
-        className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+        className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
       />
       <div className="flex flex-wrap items-center gap-2">
         {options.map((a) => (
@@ -57,7 +57,7 @@ export function JobActions({ id, status }: { id: string; status: PrintJobStatus 
           </Button>
         ))}
         {pending && <span className="text-sm text-muted">Saving…</span>}
-        {state.error && <span className="text-sm text-rose">{state.error}</span>}
+        {state.error && <span className="text-sm text-red">{state.error}</span>}
       </div>
     </div>
   )

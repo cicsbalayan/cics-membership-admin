@@ -10,27 +10,27 @@ export const metadata: Metadata = { title: "Sign in" }
 export default function LoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="hud w-full max-w-sm p-7">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/brand-icon.png"
-            alt=""
-            width={48}
-            height={48}
-            className="size-12 rounded-[13px]"
-            priority
-          />
-          <div>
-            <p className="readout text-[11px] text-cyan">Admin console</p>
-            <h1 className="type-title text-xl">CICS Membership</h1>
-          </div>
-        </div>
-        <p className="mt-5 text-sm text-muted">
-          Sign in with a CICS Student Council admin account.
+      <div className="w-full max-w-sm">
+        <Image
+          src="/brand-icon.png"
+          alt=""
+          width={64}
+          height={64}
+          className="size-16 rounded-[16px] shadow-lift"
+          priority
+        />
+        <p className="mt-6 text-xs font-semibold text-navy">
+          CICS Student Council, BatStateU TNEU Balayan
         </p>
-        <Suspense fallback={<Skeleton className="mt-6 h-52" />}>
-          <LoginForm />
-        </Suspense>
+        <h1 className="type-title mt-1.5 text-[28px]">Admin console</h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Sign in with a council admin account to review applications and manage members.
+        </p>
+        <div className="panel mt-7 p-6">
+          <Suspense fallback={<Skeleton className="h-52" />}>
+            <LoginForm />
+          </Suspense>
+        </div>
       </div>
     </main>
   )

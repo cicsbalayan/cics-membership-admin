@@ -39,7 +39,7 @@ async function Members({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          <span className="font-mono text-text">{rows.length}</span>{" "}
+          <span className="font-mono text-ink">{rows.length}</span>{" "}
           {q ? "matching" : "active"} member{rows.length === 1 ? "" : "s"}
         </p>
         <SearchBox

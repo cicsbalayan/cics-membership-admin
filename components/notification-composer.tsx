@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition, type FormEvent, type KeyboardEvent } from "react"
 
 import { sendNotification, type SendState } from "@/app/dashboard/notifications/actions"
-import { Button, Field, Hud, Readout, StatusBadge, inputStyles } from "@/components/ui"
+import { Button, Field, Panel, Eyebrow, StatusBadge, inputStyles } from "@/components/ui"
 import type { NotificationAudience } from "@/lib/db/schema"
 import { BODY_MAX, TITLE_MAX, kindLabels } from "@/lib/notification-labels"
 import type { Student } from "@/lib/notifications"
@@ -56,12 +56,12 @@ export function NotificationComposer({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
-      <Hud>
+      <Panel>
         <form onSubmit={submit} className="flex flex-col gap-5">
-          <Readout>Compose</Readout>
+          <Eyebrow>Compose</Eyebrow>
 
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="readout mb-1.5 text-[11px] text-muted">Type</legend>
+            <legend className="eyebrow mb-1.5 text-[11px] text-muted">Type</legend>
             <div className="flex gap-2">
               {(["announcement", "update"] as const).map((k) => (
                 <Choice
@@ -76,7 +76,7 @@ export function NotificationComposer({
           </fieldset>
 
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="readout mb-1.5 text-[11px] text-muted">Send to</legend>
+            <legend className="eyebrow mb-1.5 text-[11px] text-muted">Send to</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {audiences.map((a) => (
                 <Choice
@@ -124,9 +124,9 @@ export function NotificationComposer({
             <Counter value={body} max={BODY_MAX} />
           </Field>
 
-          {result.error && <p className="text-sm text-rose">{result.error}</p>}
+          {result.error && <p className="text-sm text-red">{result.error}</p>}
           {result.sentTo && !result.error && (
-            <p className="text-sm text-mint">
+            <p className="text-sm text-green">
               Sent to {result.sentTo}. Phones pick it up within about 30 minutes, or
               right away when the app is open.
             </p>
@@ -151,17 +151,17 @@ export function NotificationComposer({
             </span>
           </div>
         </form>
-      </Hud>
+      </Panel>
 
-      <Hud className="flex flex-col gap-4 self-start">
-        <Readout>Preview in the app</Readout>
-        <div className="rounded-lg border border-line-strong bg-room/70 p-4">
+      <Panel className="flex flex-col gap-4 self-start">
+        <Eyebrow>Preview in the app</Eyebrow>
+        <div className="rounded-lg border border-line-strong bg-sunken p-4">
           <div className="flex items-center gap-2">
-            <span className="readout rounded border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 text-[10px] text-cyan">
+            <span className="eyebrow rounded border border-navy/40 bg-navy/10 px-1.5 py-0.5 text-[10px] text-navy">
               {kindLabels[kind]}
             </span>
             {audience === "direct" && (
-              <span className="readout rounded border border-violet/50 bg-violet/10 px-1.5 py-0.5 text-[10px] text-violet">
+              <span className="eyebrow rounded border border-gold/50 bg-gold-tint px-1.5 py-0.5 text-[10px] text-gold-ink">
                 Personal
               </span>
             )}
@@ -185,7 +185,7 @@ export function NotificationComposer({
             or rejected.
           </li>
         </ul>
-      </Hud>
+      </Panel>
     </div>
   )
 }
@@ -206,10 +206,10 @@ function Choice({
   return (
     <label
       className={cn(
-        "flex cursor-pointer flex-col rounded-md border px-3 py-2 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-cyan/60",
+        "flex cursor-pointer flex-col rounded-md border px-3 py-2 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-navy/60",
         checked
-          ? "border-cyan/60 bg-cyan/10 text-text"
-          : "border-line-strong bg-room/40 text-muted hover:border-cyan/40 hover:text-text"
+          ? "border-navy/60 bg-navy/10 text-ink"
+          : "border-line-strong bg-sunken text-muted hover:border-navy/40 hover:text-ink"
       )}
     >
       <input
@@ -278,7 +278,7 @@ function RecipientPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="readout text-[11px] text-muted">Students</span>
+      <span className="eyebrow text-[11px] text-muted">Students</span>
       {selected.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {selected.map((id) => {
@@ -286,7 +286,7 @@ function RecipientPicker({
             return (
               <li
                 key={id}
-                className="flex items-center gap-2 rounded-md border border-violet/40 bg-violet/10 py-1 pr-1 pl-2.5 text-sm"
+                className="flex items-center gap-2 rounded-md border border-gold/40 bg-gold-tint py-1 pr-1 pl-2.5 text-sm"
               >
                 <span>{s?.name ?? "Unknown student"}</span>
                 {s?.srCode && (
@@ -296,7 +296,7 @@ function RecipientPicker({
                   type="button"
                   aria-label={`Remove ${s?.name ?? "student"}`}
                   onClick={() => onChange(selected.filter((x) => x !== id))}
-                  className="grid size-6 place-items-center rounded text-muted hover:bg-white/10 hover:text-text"
+                  className="grid size-6 place-items-center rounded text-muted hover:bg-ink/[0.07] hover:text-ink"
                 >
                   ×
                 </button>
@@ -316,7 +316,7 @@ function RecipientPicker({
           className={inputStyles}
         />
         {term && (
-          <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-auto rounded-md border border-line-strong bg-card shadow-xl">
+          <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-auto rounded-md border border-line-strong bg-surface shadow-xl">
             {matches.length === 0 ? (
               <li className="px-3 py-2.5 text-sm text-muted">No students match.</li>
             ) : (
@@ -325,7 +325,7 @@ function RecipientPicker({
                   <button
                     type="button"
                     onClick={() => add(s.id)}
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-white/5"
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-ink/5"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{s.name}</span>

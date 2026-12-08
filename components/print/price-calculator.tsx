@@ -3,7 +3,7 @@
 import { useState } from "react"
 
 import { QuoteBreakdown } from "@/components/print/quote-breakdown"
-import { Field, Hud, Input, inputStyles } from "@/components/ui"
+import { Field, Panel, Input, inputStyles } from "@/components/ui"
 import type { ServicePricing } from "@/lib/db/schema"
 import { PRINT_MAX_COPIES, quotePrint } from "@/lib/print-pricing"
 
@@ -21,9 +21,9 @@ export function PriceCalculator({ desks }: { desks: Desk[] }) {
   const desk = priced.find((d) => d.id === deskId) ?? priced[0]
   if (!desk?.pricing) {
     return (
-      <Hud className="text-sm text-muted">
+      <Panel className="text-sm text-muted">
         Add a Print desk service with a price list to use the calculator.
-      </Hud>
+      </Panel>
     )
   }
   const rates = desk.pricing.rates
@@ -31,8 +31,8 @@ export function PriceCalculator({ desks }: { desks: Desk[] }) {
   const quote = quotePrint({ rate, pages, copies, member })
 
   return (
-    <Hud className="flex flex-col gap-4">
-      <h2 className="readout text-xs text-cyan">Walk-in calculator</h2>
+    <Panel className="flex flex-col gap-4">
+      <h2 className="eyebrow text-xs text-navy">Walk-in calculator</h2>
       {priced.length > 1 && (
         <Field label="Print desk">
           <select
@@ -83,13 +83,13 @@ export function PriceCalculator({ desks }: { desks: Desk[] }) {
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
-          className="accent-[var(--cyan)]"
+          className="accent-[var(--navy)]"
           checked={member}
           onChange={(e) => setMember(e.target.checked)}
         />
         Active member (shows a valid digital ID)
       </label>
       <QuoteBreakdown quote={quote} unit={desk.pricing.unit} member={member} />
-    </Hud>
+    </Panel>
   )
 }

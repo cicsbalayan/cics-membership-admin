@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "New question" }
 export default function NewFaqPage() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/faqs" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/faqs" className="eyebrow text-xs text-muted hover:text-navy">
         ← FAQs
       </Link>
       <PageHeader kicker="New question" title="Add a question" />

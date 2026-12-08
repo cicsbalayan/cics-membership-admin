@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 
 import { saveSiteService, type SiteServiceActionState } from "@/app/dashboard/website/actions"
 import { Choice, FieldError } from "@/components/choice"
-import { Button, Field, Hud, Input, inputStyles } from "@/components/ui"
+import { Button, Field, Panel, Input, inputStyles } from "@/components/ui"
 import type { ServiceStatus } from "@/lib/db/schema"
 import type { SiteService } from "@/lib/db/site-schema"
 import { statusLabels } from "@/lib/service-info"
@@ -56,7 +56,7 @@ export function SiteServiceForm({ service, saved }: { service: SiteService | nul
         startTransition(async () => setState(await saveSiteService(service?.id ?? null, values)))
       }}
     >
-      <Hud className="grid gap-5 lg:grid-cols-2">
+      <Panel className="grid gap-5 lg:grid-cols-2">
         <Field label={`Title · ${values.title.length}/${SITE_TITLE_MAX}`}>
           <Input
             value={values.title}
@@ -87,7 +87,7 @@ export function SiteServiceForm({ service, saved }: { service: SiteService | nul
               rows={3}
               placeholder="One or two sentences under the title, e.g. what the tool does and who it's for."
               onChange={(e) => set("description", e.target.value)}
-              className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+              className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
             />
             <FieldError message={errors.description} />
           </Field>
@@ -102,9 +102,9 @@ export function SiteServiceForm({ service, saved }: { service: SiteService | nul
             <FieldError message={errors.url} />
           </Field>
         </div>
-      </Hud>
+      </Panel>
 
-      <Hud className="flex flex-col gap-5">
+      <Panel className="flex flex-col gap-5">
         <Choice
           label="Status"
           value={values.status}
@@ -126,14 +126,14 @@ export function SiteServiceForm({ service, saved }: { service: SiteService | nul
             />
           </Field>
         </div>
-      </Hud>
+      </Panel>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : service ? "Save changes" : "Create service"}
         </Button>
-        {state.error && <p className="text-sm text-rose">{state.error}</p>}
-        {state.ok && <p className="text-sm text-mint">Saved. The website shows it within a minute.</p>}
+        {state.error && <p className="text-sm text-red">{state.error}</p>}
+        {state.ok && <p className="text-sm text-green">Saved. The website shows it within a minute.</p>}
       </div>
     </form>
   )

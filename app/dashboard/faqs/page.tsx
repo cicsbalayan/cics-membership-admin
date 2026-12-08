@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { EmptyState, Hud, PageHeader, Skeleton, buttonStyles } from "@/components/ui"
+import { EmptyState, Panel, PageHeader, Skeleton, buttonStyles } from "@/components/ui"
 import { listFaqs } from "@/lib/faqs"
 import { requireAdmin } from "@/lib/session"
 import { cn, formatDateTime } from "@/lib/utils"
@@ -46,17 +46,17 @@ async function List() {
       {faqs.map((f) => (
         <li key={f.id}>
           <Link href={`/dashboard/faqs/${f.id}`} className="block">
-            <Hud className="flex flex-col gap-2 transition-colors hover:border-cyan/50">
+            <Panel className="flex flex-col gap-2 transition-colors hover:border-navy/50">
               <span className="flex flex-wrap items-center gap-1.5">
                 <span
                   className={cn(
-                    "readout rounded border px-1.5 py-0.5 text-[10px]",
-                    f.published ? "border-mint/40 bg-mint/10 text-mint" : "border-line-strong text-muted"
+                    "eyebrow rounded border px-1.5 py-0.5 text-[10px]",
+                    f.published ? "border-green/40 bg-green-tint text-green" : "border-line-strong text-muted"
                   )}
                 >
                   {f.published ? "Published" : "Draft"}
                 </span>
-                <span className="readout rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted">
+                <span className="eyebrow rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted">
                   {f.category || "General"}
                 </span>
                 <span className="ml-auto text-xs text-muted">#{f.position}</span>
@@ -64,7 +64,7 @@ async function List() {
               <h2 className="font-semibold break-words">{f.question}</h2>
               <p className="line-clamp-2 text-sm break-words text-muted">{f.answer}</p>
               <p className="text-xs text-muted">Updated {formatDateTime(f.updatedAt)}</p>
-            </Hud>
+            </Panel>
           </Link>
         </li>
       ))}

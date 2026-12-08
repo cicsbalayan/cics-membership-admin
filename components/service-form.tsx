@@ -6,7 +6,7 @@ import { saveService, type ServiceActionState } from "@/app/dashboard/services/a
 import { LinkFields } from "@/components/link-fields"
 import { PricingFields, draftFrom, pricingFrom, type PricingDraft } from "@/components/pricing-fields"
 import { Choice, FieldError } from "@/components/choice"
-import { Button, Field, Hud, Input, inputStyles } from "@/components/ui"
+import { Button, Field, Panel, Input, inputStyles } from "@/components/ui"
 import type {
   Service,
   ServiceAudience,
@@ -80,7 +80,7 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
         startTransition(async () => setState(await saveService(service?.id ?? null, input)))
       }}
     >
-      <Hud className="grid gap-5 lg:grid-cols-2">
+      <Panel className="grid gap-5 lg:grid-cols-2">
         <Field label={`Title · ${values.title.length}/${SERVICE_TITLE_MAX}`}>
           <Input
             value={values.title}
@@ -122,14 +122,14 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
               rows={5}
               placeholder="How it works, where to go, what to bring. Members-only details stay hidden from non-members."
               onChange={(e) => set("details", e.target.value)}
-              className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+              className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
             />
             <FieldError message={errors.details} />
           </Field>
         </div>
-      </Hud>
+      </Panel>
 
-      <Hud className="flex flex-col gap-5">
+      <Panel className="flex flex-col gap-5">
         <Choice
           label="Type"
           value={values.kind}
@@ -193,14 +193,14 @@ export function ServiceForm({ service, saved }: { service: Service | null; saved
             />
           </Field>
         </div>
-      </Hud>
+      </Panel>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : service ? "Save changes" : "Create service"}
         </Button>
-        {state.error && <p className="text-sm text-rose">{state.error}</p>}
-        {state.ok && <p className="text-sm text-mint">Saved. The app shows it on the next refresh.</p>}
+        {state.error && <p className="text-sm text-red">{state.error}</p>}
+        {state.ok && <p className="text-sm text-green">Saved. The app shows it on the next refresh.</p>}
       </div>
     </form>
   )

@@ -51,7 +51,7 @@ export function FileDownload({ fileId, name }: { fileId: string; name: string })
       <Button type="button" onClick={load} disabled={state.busy}>
         {state.busy ? `Opening… ${state.progress ?? ""}` : "Open file to print"}
       </Button>
-      {state.error && <span className="text-sm text-rose">{state.error}</span>}
+      {state.error && <span className="text-sm text-red">{state.error}</span>}
     </span>
   )
 }

@@ -14,31 +14,29 @@ export default function DashboardLayout({
 }: LayoutProps<"/dashboard">) {
   return (
     <div className="flex min-h-svh flex-col lg:flex-row">
-      <aside className="border-b border-line bg-room/70 backdrop-blur-md lg:sticky lg:top-0 lg:flex lg:h-svh lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:px-5 lg:py-6">
+      <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-svh lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:px-5 lg:pt-6 lg:pb-7">
           <Link href="/dashboard" className="flex items-center gap-3">
             <Image
               src="/brand-icon.png"
               alt=""
               width={40}
               height={40}
-              className="size-10 rounded-[11px]"
+              className="size-10 rounded-[11px] shadow-lift"
               priority
             />
             <span className="leading-tight">
-              <span className="block text-sm font-bold [font-stretch:118%]">
+              <span className="block text-[15px] font-semibold tracking-[-0.01em]">
                 CICS Membership
               </span>
-              <span className="readout block text-[10px] text-cyan">
-                Admin console
-              </span>
+              <span className="block text-xs text-muted">Admin console</span>
             </span>
           </Link>
         </div>
         <Suspense fallback={<NavList pathname={null} />}>
           <DashboardNav />
         </Suspense>
-        <div className="hidden px-4 pb-5 lg:mt-auto lg:block">
+        <div className="hidden px-3 pb-4 lg:mt-auto lg:block">
           <Suspense fallback={<Skeleton className="h-16" />}>
             <AdminCard />
           </Suspense>
@@ -67,14 +65,14 @@ async function SwitchedOff() {
       href="/dashboard/flags"
       className={
         maintenance
-          ? "mb-6 block rounded-md border border-rose/50 bg-rose/10 px-4 py-3 text-sm text-rose"
-          : "mb-6 block rounded-md border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber"
+          ? "mb-6 block rounded-xl border border-red/20 bg-red-tint px-4 py-3 text-sm text-red"
+          : "mb-6 block rounded-xl border border-amber/20 bg-amber-tint px-4 py-3 text-sm text-amber"
       }
     >
       {maintenance
         ? "The mobile app is in maintenance. Students can't use it until you turn it back on."
         : `Switched off for students: ${off.map((k) => flagInfo[k].label).join(", ")}.`}{" "}
-      <span className="underline">Feature flags</span>
+      <span className="font-semibold underline underline-offset-2">Feature flags</span>
     </Link>
   )
 }
@@ -82,10 +80,25 @@ async function SwitchedOff() {
 async function AdminCard() {
   const session = await getSession()
   if (!session) return null
+  const initials = session.user.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("")
   return (
-    <div className="rounded-lg border border-line bg-panel p-3">
-      <p className="truncate text-sm font-semibold">{session.user.name}</p>
-      <p className="truncate text-xs text-muted">{session.user.email}</p>
+    <div className="border-t border-line pt-4">
+      <div className="flex items-center gap-3 px-2">
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-xs font-semibold text-white"
+        >
+          {initials || "A"}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{session.user.name}</p>
+          <p className="truncate text-xs text-muted">{session.user.email}</p>
+        </div>
+      </div>
       <SignOutButton className="mt-3 w-full" />
     </div>
   )

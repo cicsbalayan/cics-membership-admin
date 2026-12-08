@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 
 import { deleteFaq, saveFaq, type FaqActionState } from "@/app/dashboard/faqs/actions"
 import { Choice, FieldError } from "@/components/choice"
-import { Button, Field, Hud, Input } from "@/components/ui"
+import { Button, Field, Panel, Input } from "@/components/ui"
 import type { Faq } from "@/lib/db/faq-schema"
 import {
   FAQ_ANSWER_MAX as ANSWER_MAX,
@@ -48,7 +48,7 @@ export function FaqForm({
         startTransition(async () => setState(await saveFaq(faq?.id ?? null, values)))
       }}
     >
-      <Hud className="flex flex-col gap-5">
+      <Panel className="flex flex-col gap-5">
         <Field label={`Question · ${values.question.length}/${QUESTION_MAX}`}>
           <Input
             value={values.question}
@@ -65,7 +65,7 @@ export function FaqForm({
             rows={6}
             placeholder="Keep it short and practical. Line breaks show in the app."
             onChange={(e) => set("answer", e.target.value)}
-            className="rounded-md border border-line-strong bg-room/60 p-3 text-sm outline-none placeholder:text-muted/60 focus:border-cyan/70 focus:ring-2 focus:ring-cyan/20"
+            className="rounded-[10px] border border-line-strong bg-sunken p-3 text-sm shadow-well outline-none placeholder:text-faint transition focus:border-navy/45 focus:bg-surface focus:shadow-focus"
           />
           <FieldError message={errors.answer} />
         </Field>
@@ -103,7 +103,7 @@ export function FaqForm({
           ]}
           onChange={(v) => set("published", v === "published")}
         />
-      </Hud>
+      </Panel>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
@@ -122,8 +122,8 @@ export function FaqForm({
             Delete
           </Button>
         )}
-        {state.error && <p className="text-sm text-rose">{state.error}</p>}
-        {state.ok && <p className="text-sm text-mint">Saved. The app shows it the next time students open FAQs.</p>}
+        {state.error && <p className="text-sm text-red">{state.error}</p>}
+        {state.ok && <p className="text-sm text-green">Saved. The app shows it the next time students open FAQs.</p>}
       </div>
     </form>
   )

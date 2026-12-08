@@ -5,9 +5,9 @@ import { Suspense } from "react"
 
 import { ReviewPanel } from "@/components/review-panel"
 import {
-  Hud,
+  Panel,
   PageHeader,
-  Readout,
+  Eyebrow,
   Skeleton,
   StatusBadge,
   buttonStyles,
@@ -26,7 +26,7 @@ export default function ApplicationPage({
     <div className="flex flex-col gap-6">
       <Link
         href="/dashboard/applications"
-        className="readout text-xs text-muted hover:text-cyan"
+        className="eyebrow text-xs text-muted hover:text-navy"
       >
         ← Applications
       </Link>
@@ -73,8 +73,8 @@ async function Application({
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <Hud>
-          <Readout>Applicant</Readout>
+        <Panel>
+          <Eyebrow>Applicant</Eyebrow>
           <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {details.map(([label, value]) => (
               <div key={label}>
@@ -83,19 +83,19 @@ async function Application({
               </div>
             ))}
           </dl>
-        </Hud>
+        </Panel>
 
-        <Hud>
-          <Readout>Review</Readout>
+        <Panel>
+          <Eyebrow>Review</Eyebrow>
           {m.reviewedAt && (
             <p className="mt-3 text-sm text-muted">
               {m.status === "approved" ? "Approved" : "Rejected"} by{" "}
-              <span className="text-text">{m.reviewerName ?? "an admin"}</span> on{" "}
+              <span className="text-ink">{m.reviewerName ?? "an admin"}</span> on{" "}
               {formatDateTime(m.reviewedAt)}.
             </p>
           )}
           {m.reviewNote && (
-            <p className="mt-3 rounded-md border border-rose/30 bg-rose/5 p-3 text-sm">
+            <p className="mt-3 rounded-md border border-red/30 bg-red/5 p-3 text-sm">
               {m.reviewNote}
             </p>
           )}
@@ -106,7 +106,7 @@ async function Application({
                 href={verifyUrl(m.verifyCode)}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-cyan hover:underline"
+                className="font-mono text-navy hover:underline"
               >
                 /verify/{m.verifyCode}
               </a>
@@ -115,7 +115,7 @@ async function Application({
           <div className="mt-5">
             <ReviewPanel id={m.id} status={m.status} />
           </div>
-        </Hud>
+        </Panel>
       </div>
     </>
   )

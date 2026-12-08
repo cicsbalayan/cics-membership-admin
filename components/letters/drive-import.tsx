@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useState, useTransition } from "react"
 
 import { importFromDrive, searchDrive } from "@/app/dashboard/letters/actions"
-import { Button, Hud, Input } from "@/components/ui"
+import { Button, Panel, Input } from "@/components/ui"
 import type { DriveLetter } from "@/lib/letters/google"
 import { formatDate } from "@/lib/utils"
 
@@ -21,7 +21,7 @@ export function DriveImport({ ready }: { ready: boolean }) {
     return (
       <p className="text-sm text-muted">
         Have an old letter in Google Drive?{" "}
-        <Link href="/dashboard/integrations" className="text-cyan underline">
+        <Link href="/dashboard/integrations" className="text-navy underline">
           Connect Composio and Gemini
         </Link>{" "}
         to import it as a starting point.
@@ -30,7 +30,7 @@ export function DriveImport({ ready }: { ready: boolean }) {
   }
 
   return (
-    <Hud className="flex flex-col gap-4 p-4 sm:p-5">
+    <Panel className="flex flex-col gap-4 p-4 sm:p-5">
       <div>
         <h3 className="font-semibold">Import from Google Drive</h3>
         <p className="text-sm text-muted">
@@ -55,14 +55,14 @@ export function DriveImport({ ready }: { ready: boolean }) {
           {searching ? "Searching…" : "Search Drive"}
         </Button>
       </form>
-      {error && <p className="text-sm text-rose">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
       {files && files.length === 0 && <p className="text-sm text-muted">Nothing matched. Try other words.</p>}
       {files && files.length > 0 && (
         <ul className="flex max-h-96 flex-col divide-y divide-line overflow-y-auto rounded-md border border-line">
           {files.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
               <span className="min-w-0">
-                <a href={f.url} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-cyan">
+                <a href={f.url} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-navy">
                   {f.name}
                 </a>
                 <span className="text-xs text-muted">
@@ -93,6 +93,6 @@ export function DriveImport({ ready }: { ready: boolean }) {
           ))}
         </ul>
       )}
-    </Hud>
+    </Panel>
   )
 }

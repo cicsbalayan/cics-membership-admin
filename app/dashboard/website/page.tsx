@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 
 import { StatusChip } from "@/components/service-badges"
-import { EmptyState, Hud, PageHeader, Skeleton, buttonStyles } from "@/components/ui"
+import { EmptyState, Panel, PageHeader, Skeleton, buttonStyles } from "@/components/ui"
 import { WEBSITE_URL, siteIconLabels, type SiteIcon } from "@/lib/site-service-info"
 import { listSiteServices } from "@/lib/site-services"
 import { requireAdmin } from "@/lib/session"
@@ -55,10 +55,10 @@ async function List() {
       {services.map((s) => (
         <li key={s.id}>
           <Link href={`/dashboard/website/${s.id}`} className="block h-full">
-            <Hud className="flex h-full flex-col gap-2 transition-colors hover:border-cyan/50">
+            <Panel className="flex h-full flex-col gap-2 transition-colors hover:border-navy/50">
               <span className="flex flex-wrap items-center gap-1.5">
                 <StatusChip status={s.status} label={s.status === "paused" ? "Coming soon" : undefined} />
-                <span className="readout rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted">
+                <span className="eyebrow rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-muted">
                   {siteIconLabels[s.icon as SiteIcon] ?? s.icon}
                 </span>
               </span>
@@ -68,7 +68,7 @@ async function List() {
                 <span className="min-w-0 truncate font-mono">{s.url ?? "No link"}</span>
                 <span>Updated {formatDateTime(s.updatedAt)}</span>
               </div>
-            </Hud>
+            </Panel>
           </Link>
         </li>
       ))}

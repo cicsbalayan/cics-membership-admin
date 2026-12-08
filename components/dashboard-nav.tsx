@@ -3,21 +3,39 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { NavIcon, type NavIconName } from "@/components/nav-icons"
 import { cn } from "@/lib/utils"
 
-const items = [
-  { href: "/dashboard", label: "Overview", code: "01" },
-  { href: "/dashboard/applications", label: "Applications", code: "02" },
-  { href: "/dashboard/members", label: "Members", code: "03" },
-  { href: "/dashboard/notifications", label: "Notifications", code: "04" },
-  { href: "/dashboard/services", label: "Services", code: "05" },
-  { href: "/dashboard/print", label: "Print jobs", code: "06" },
-  { href: "/dashboard/faqs", label: "FAQs", code: "07" },
-  { href: "/dashboard/website", label: "Website", code: "08" },
-  { href: "/dashboard/flags", label: "Feature flags", code: "09" },
-  { href: "/dashboard/letters", label: "Letters", code: "10" },
-  { href: "/dashboard/integrations", label: "Integrations", code: "11" },
-] as const
+type Item = { href: string; label: string; icon: NavIconName }
+
+const groups: { label: string; items: Item[] }[] = [
+  {
+    label: "Membership",
+    items: [
+      { href: "/dashboard", label: "Overview", icon: "overview" },
+      { href: "/dashboard/applications", label: "Applications", icon: "applications" },
+      { href: "/dashboard/members", label: "Members", icon: "members" },
+      { href: "/dashboard/notifications", label: "Notifications", icon: "notifications" },
+    ],
+  },
+  {
+    label: "Services",
+    items: [
+      { href: "/dashboard/services", label: "Services", icon: "services" },
+      { href: "/dashboard/print", label: "Print jobs", icon: "print" },
+      { href: "/dashboard/faqs", label: "FAQs", icon: "faqs" },
+      { href: "/dashboard/website", label: "Website", icon: "website" },
+    ],
+  },
+  {
+    label: "Council",
+    items: [
+      { href: "/dashboard/flags", label: "Feature flags", icon: "flags" },
+      { href: "/dashboard/letters", label: "Letters", icon: "letters" },
+      { href: "/dashboard/integrations", label: "Integrations", icon: "integrations" },
+    ],
+  },
+]
 
 /** Reads the URL, so render it inside <Suspense> with <NavList /> as fallback. */
 export function DashboardNav() {
@@ -28,37 +46,40 @@ export function NavList({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Admin"
-      className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3 lg:pb-0"
+      className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-3 lg:pb-0"
     >
-      {items.map((item) => {
-        const active =
-          item.href === "/dashboard"
-            ? pathname === "/dashboard"
-            : !!pathname?.startsWith(item.href)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex shrink-0 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-              active
-                ? "bg-cyan/10 text-text shadow-[inset_2px_0_0_var(--cyan)]"
-                : "text-muted hover:bg-white/5 hover:text-text"
-            )}
-          >
-            <span
-              className={cn(
-                "grid size-6 place-items-center rounded font-mono text-[11px]",
-                active ? "bg-cyan text-[#031018]" : "ring-1 ring-line-strong"
-              )}
-            >
-              {item.code}
-            </span>
-            {item.label}
-          </Link>
-        )
-      })}
+      {groups.map((group) => (
+        <div key={group.label} className="flex gap-1 lg:flex-col lg:gap-0.5">
+          <p className="eyebrow hidden px-3 pb-1.5 text-[10.5px] text-faint lg:block">
+            {group.label}
+          </p>
+          {group.items.map((item) => {
+            const active =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : !!pathname?.startsWith(item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "bg-navy-tint font-semibold text-navy"
+                    : "font-medium text-muted hover:bg-ink/[0.04] hover:text-ink"
+                )}
+              >
+                <NavIcon
+                  name={item.icon}
+                  className={cn("size-[18px] shrink-0", active ? "text-navy" : "text-faint group-hover:text-muted")}
+                />
+                {item.label}
+              </Link>
+            )
+          })}
+        </div>
+      ))}
     </nav>
   )
 }

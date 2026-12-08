@@ -18,7 +18,7 @@ export default function WebsiteServicePage({
 }: PageProps<"/dashboard/website/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/website" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/website" className="eyebrow text-xs text-muted hover:text-navy">
         ← Website services
       </Link>
       <Suspense fallback={<Skeleton className="h-[32rem]" />}>

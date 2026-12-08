@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Question" }
 export default function FaqPage({ params, searchParams }: PageProps<"/dashboard/faqs/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/faqs" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/faqs" className="eyebrow text-xs text-muted hover:text-navy">
         ← FAQs
       </Link>
       <Suspense fallback={<Skeleton className="h-[28rem]" />}>

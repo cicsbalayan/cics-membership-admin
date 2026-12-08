@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 
 import { updatePrintJob, type PrintActionState } from "@/app/dashboard/print/actions"
 import { QuoteBreakdown } from "@/components/print/quote-breakdown"
-import { Button, Field, Hud, Input, inputStyles } from "@/components/ui"
+import { Button, Field, Panel, Input, inputStyles } from "@/components/ui"
 import type { ServicePricing } from "@/lib/db/schema"
 import { PAGE_RANGE_MAX, PRINT_MAX_COPIES, countRange, quotePrint } from "@/lib/print-pricing"
 
@@ -43,8 +43,8 @@ export function JobEditor({
   const changed = option !== job.option || copies !== job.copies || pageRange.trim() !== job.pageRange
 
   return (
-    <Hud className="flex flex-col gap-5">
-      <h2 className="readout text-xs text-cyan">Options and price</h2>
+    <Panel className="flex flex-col gap-5">
+      <h2 className="eyebrow text-xs text-navy">Options and price</h2>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Option">
           <select
@@ -79,7 +79,7 @@ export function JobEditor({
             disabled={!editable}
             onChange={(e) => setPageRange(e.target.value)}
           />
-          {!range.ok && <span className="text-xs text-rose">{range.error}</span>}
+          {!range.ok && <span className="text-xs text-red">{range.error}</span>}
         </Field>
       </div>
 
@@ -101,10 +101,10 @@ export function JobEditor({
           >
             {pending ? "Saving…" : "Save new price"}
           </Button>
-          {state.error && <span className="text-sm text-rose">{state.error}</span>}
-          {state.ok && !changed && <span className="text-sm text-mint">Saved. The student sees the new total.</span>}
+          {state.error && <span className="text-sm text-red">{state.error}</span>}
+          {state.ok && !changed && <span className="text-sm text-green">Saved. The student sees the new total.</span>}
         </div>
       )}
-    </Hud>
+    </Panel>
   )
 }

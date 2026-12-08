@@ -20,7 +20,7 @@ export const maxDuration = 120
 export default function LetterPage({ params }: PageProps<"/dashboard/letters/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/letters" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/letters" className="eyebrow text-xs text-muted hover:text-navy">
         ← Letters
       </Link>
       <Suspense fallback={<Skeleton className="h-[48rem]" />}>

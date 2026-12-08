@@ -57,7 +57,7 @@ export function PricingFields({
   if (!value) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <span className="readout text-[11px] text-muted">Price list</span>
+        <span className="eyebrow text-[11px] text-muted">Price list</span>
         <p className="text-sm text-muted">
           Add prices with a discount, e.g. printing at ₱3 a page with ₱1 off for members. The app
           shows the discounted price and a calculator.
@@ -71,7 +71,7 @@ export function PricingFields({
         >
           Add a price list
         </Button>
-        {error && <span className="text-xs text-rose">{error}</span>}
+        {error && <span className="text-xs text-red">{error}</span>}
       </div>
     )
   }
@@ -82,7 +82,7 @@ export function PricingFields({
 
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="readout mb-2 text-[11px] text-muted">Price list</legend>
+      <legend className="eyebrow mb-2 text-[11px] text-muted">Price list</legend>
       <div className="max-w-56">
         <Field label="Priced per">
           <Input
@@ -154,7 +154,7 @@ export function PricingFields({
         })}
       </div>
 
-      {error && <span className="text-xs text-rose">{error}</span>}
+      {error && <span className="text-xs text-red">{error}</span>}
 
       <div className="flex flex-wrap gap-2">
         {value.rates.length < PRICING_RATES_MAX && (

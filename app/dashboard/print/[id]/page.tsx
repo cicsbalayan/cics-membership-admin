@@ -7,7 +7,7 @@ import { FileDownload } from "@/components/print/file-download"
 import { JobActions } from "@/components/print/job-actions"
 import { JobEditor } from "@/components/print/job-editor"
 import { PrintStatus, fileLifeLabel } from "@/components/print/print-status"
-import { Hud, PageHeader, Skeleton } from "@/components/ui"
+import { Panel, PageHeader, Skeleton } from "@/components/ui"
 import { getPrintJob } from "@/lib/print-admin"
 import { effectiveStatus } from "@/lib/print-jobs"
 import { requireAdmin } from "@/lib/session"
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Print job" }
 export default function PrintJobPage({ params }: PageProps<"/dashboard/print/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/print" className="readout text-xs text-muted hover:text-cyan">
+      <Link href="/dashboard/print" className="eyebrow text-xs text-muted hover:text-navy">
         ← Print jobs
       </Link>
       <Suspense fallback={<Skeleton className="h-[32rem]" />}>
@@ -46,8 +46,8 @@ async function Detail({ params }: Pick<PageProps<"/dashboard/print/[id]">, "para
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Hud className="flex flex-col gap-2">
-          <h2 className="readout text-xs text-cyan">Student</h2>
+        <Panel className="flex flex-col gap-2">
+          <h2 className="eyebrow text-xs text-navy">Student</h2>
           <p className="font-semibold">{found.studentName}</p>
           <p className="text-sm text-muted">
             {found.srCode && <span className="font-mono">{found.srCode} · </span>}
@@ -57,16 +57,16 @@ async function Detail({ params }: Pick<PageProps<"/dashboard/print/[id]">, "para
             {j.member ? `Active member${found.memberNo ? ` (${found.memberNo})` : ""}` : "Not an active member"}
           </p>
           {found.membershipId && (
-            <Link href={`/dashboard/applications/${found.membershipId}`} className="text-xs text-cyan hover:underline">
+            <Link href={`/dashboard/applications/${found.membershipId}`} className="text-xs text-navy hover:underline">
               View membership
             </Link>
           )}
           {j.note && (
             <p className="mt-2 border-l-2 border-line-strong pl-3 text-sm whitespace-pre-line">{j.note}</p>
           )}
-        </Hud>
-        <Hud className="flex flex-col gap-3">
-          <h2 className="readout text-xs text-cyan">File</h2>
+        </Panel>
+        <Panel className="flex flex-col gap-3">
+          <h2 className="eyebrow text-xs text-navy">File</h2>
           <p className="text-sm break-words">
             {j.fileName} · {j.filePages} {j.filePages === 1 ? "page" : "pages"}
           </p>
@@ -74,7 +74,7 @@ async function Detail({ params }: Pick<PageProps<"/dashboard/print/[id]">, "para
             {fileLifeLabel(j.fileExpiresAt, available)}
           </p>
           {available && j.fileId && <FileDownload fileId={j.fileId} name={j.fileName} />}
-        </Hud>
+        </Panel>
       </div>
 
       <JobEditor
@@ -84,13 +84,13 @@ async function Detail({ params }: Pick<PageProps<"/dashboard/print/[id]">, "para
       />
 
       {active ? (
-        <Hud className="flex flex-col gap-3">
-          <h2 className="readout text-xs text-cyan">Update the student</h2>
+        <Panel className="flex flex-col gap-3">
+          <h2 className="eyebrow text-xs text-navy">Update the student</h2>
           <p className="text-sm text-muted">
             Ready for pickup and Declined send the student a notification in the app with the total.
           </p>
           <JobActions key={status} id={j.id} status={status} />
-        </Hud>
+        </Panel>
       ) : (
         j.reply && <p className="text-sm text-muted">Message sent: {j.reply}</p>
       )}

@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, useTransition } from "reac
 
 import { removeGeminiKey, saveGeminiKey } from "@/app/dashboard/integrations/actions"
 import { StatusDot } from "@/components/integrations/composio-card"
-import { Button, Hud, Input } from "@/components/ui"
+import { Button, Panel, Input } from "@/components/ui"
 import { GEMINI_KEY_PAGE, findGeminiKey } from "@/lib/integrations/gemini-key"
 import type { IntegrationStatus } from "@/lib/integrations/store"
 
@@ -75,7 +75,7 @@ export function GeminiCard({ status }: { status: IntegrationStatus["gemini"] }) 
   }
 
   return (
-    <Hud className="flex flex-col gap-4">
+    <Panel className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Gemini</h2>
@@ -85,16 +85,16 @@ export function GeminiCard({ status }: { status: IntegrationStatus["gemini"] }) 
       </div>
 
       {status.broken && (
-        <p className="rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
+        <p className="rounded-md border border-amber/40 bg-amber-tint px-3 py-2 text-sm text-amber">
           The saved key can&apos;t be read any more (the server secret changed). Get a key again.
         </p>
       )}
 
       {status.source && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-room/40 px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-sunken px-3 py-2.5">
           <span className="text-sm">
             {status.source === "env" ? "GEMINI_API_KEY from the server" : `Key ${status.keyHint}`} ·{" "}
-            <span className="font-mono text-xs text-cyan">{status.model}</span>
+            <span className="font-mono text-xs text-navy">{status.model}</span>
           </span>
           {status.source === "console" && (
             <Button variant="ghost" className="h-8 px-3 text-xs" disabled={pending} onClick={() => start(async () => void (await removeGeminiKey()))}>
@@ -111,7 +111,7 @@ export function GeminiCard({ status }: { status: IntegrationStatus["gemini"] }) 
       </div>
 
       {waiting && (
-        <ol className="flex list-decimal flex-col gap-1 rounded-md border border-cyan/40 bg-cyan/5 py-2.5 pr-3 pl-8 text-sm">
+        <ol className="flex list-decimal flex-col gap-1 rounded-md border border-navy/40 bg-navy/5 py-2.5 pr-3 pl-8 text-sm">
           <li>On the AI Studio tab, sign in and press Create API key.</li>
           <li>Copy the key, then come back to this tab. It is picked up by itself.</li>
           <li className="text-muted">
@@ -151,8 +151,8 @@ export function GeminiCard({ status }: { status: IntegrationStatus["gemini"] }) 
         </Button>
       </form>
 
-      {saved && <p className="text-sm text-mint">{saved}</p>}
-      {error && <p className="text-sm text-rose">{error}</p>}
-    </Hud>
+      {saved && <p className="text-sm text-green">{saved}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
+    </Panel>
   )
 }

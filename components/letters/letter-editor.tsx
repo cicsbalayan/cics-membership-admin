@@ -165,7 +165,7 @@ export function LetterEditor({
           <SaveLabel state={save} />
         </div>
         {notice && (
-          <p role="alert" className="rounded-md border border-rose/40 bg-rose/10 px-3 py-2 text-sm text-rose">
+          <p role="alert" className="rounded-md border border-red/40 bg-red-tint px-3 py-2 text-sm text-red">
             {notice}
           </p>
         )}
@@ -217,8 +217,8 @@ export function LetterEditor({
 
 function SaveLabel({ state }: { state: SaveState }) {
   if (typeof state === "object") {
-    return <p className="text-xs text-rose">Not saved: {state.error}</p>
+    return <p className="text-xs text-red">Not saved: {state.error}</p>
   }
   const text = { saved: "All changes saved", dirty: "Editing…", saving: "Saving…" }[state]
-  return <p className={cn("readout text-[10px]", state === "saved" ? "text-muted" : "text-amber")}>{text}</p>
+  return <p className={cn("eyebrow text-[10px]", state === "saved" ? "text-muted" : "text-amber")}>{text}</p>
 }
