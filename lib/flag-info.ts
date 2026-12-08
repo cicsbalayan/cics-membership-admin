@@ -3,7 +3,7 @@
  * the console (labels). Keys are stored in feature_flag.key and sent to the
  * app as-is, so don't rename them.
  */
-export const FLAG_KEYS = ["app", "signUps", "applications", "services", "study"] as const
+export const FLAG_KEYS = ["app", "signUps", "applications", "services", "study", "tryon"] as const
 
 export type FlagKey = (typeof FLAG_KEYS)[number]
 
@@ -15,6 +15,8 @@ export const flagInfo: Record<
     offEffect: string
     /** Shown to students while it's off, unless the admin writes their own. */
     defaultMessage: string
+    /** State before anyone flips it. Most switches start on; new paid-for features start off. */
+    defaultOn?: boolean
   }
 > = {
   app: {
@@ -48,6 +50,18 @@ export const flagInfo: Record<
       "Hides the study helper (Classroom assignments and the AI that answers them) and stops any chat in progress. It runs on students' phones with their own AI keys, so the app enforces this switch, not the server.",
     defaultMessage: "The study helper is paused by the council for now. Please check back later.",
   },
+  tryon: {
+    label: "Virtual try-on",
+    offEffect:
+      "Hides virtual try-on and stops new try-ons, on every app build. It's only for active members, each limited per day, and it runs on the council's free GPU credits. Starts off until you turn it on.",
+    defaultMessage: "Virtual try-on is paused by the council for now. Please check back later.",
+    defaultOn: false,
+  },
+}
+
+/** A switch's state while it has no row in feature_flag yet. */
+export function flagDefault(key: FlagKey) {
+  return flagInfo[key].defaultOn ?? true
 }
 
 export const FLAG_MESSAGE_MAX = 240

@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache"
 
 import { db } from "@/lib/db"
 import { featureFlag, user } from "@/lib/db/schema"
-import { FLAG_KEYS, flagInfo, type FlagKey } from "@/lib/flag-info"
+import { FLAG_KEYS, flagDefault, flagInfo, type FlagKey } from "@/lib/flag-info"
 
 /** Cache tag for getFlags(); setting a flag must call updateTag(FLAGS_TAG). */
 export const FLAGS_TAG = "flags"
@@ -34,7 +34,7 @@ export async function getFlags(): Promise<Flags> {
   return Object.fromEntries(
     FLAG_KEYS.map((key) => {
       const row = byKey.get(key)
-      const enabled = row?.enabled ?? true
+      const enabled = row?.enabled ?? flagDefault(key)
       return [
         key,
         {
@@ -75,7 +75,7 @@ export async function listFlags() {
     const row = byKey.get(key)
     return {
       key,
-      enabled: row?.enabled ?? true,
+      enabled: row?.enabled ?? flagDefault(key),
       message: row?.message ?? "",
       updatedAt: row?.updatedAt ?? null,
       updatedBy: row?.updatedBy ?? null,

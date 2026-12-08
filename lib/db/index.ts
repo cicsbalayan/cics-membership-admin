@@ -5,8 +5,9 @@ import * as faqSchema from "./faq-schema"
 import * as printSchema from "./print-schema"
 import * as appSchema from "./schema"
 import * as siteSchema from "./site-schema"
+import * as tryonSchema from "./tryon-schema"
 
-const schema = { ...appSchema, ...siteSchema, ...printSchema, ...faqSchema }
+const schema = { ...appSchema, ...siteSchema, ...printSchema, ...faqSchema, ...tryonSchema }
 
 const url = process.env.DATABASE_URL
 if (!url) {

@@ -10,6 +10,7 @@ export default defineConfig({
     "./lib/db/site-schema.ts",
     "./lib/db/print-schema.ts",
     "./lib/db/faq-schema.ts",
+    "./lib/db/tryon-schema.ts",
   ],
   out: "./drizzle",
   dialect: "postgresql",

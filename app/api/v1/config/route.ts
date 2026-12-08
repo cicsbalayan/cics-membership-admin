@@ -1,7 +1,7 @@
 import { getFlags } from "@/lib/flags"
 
 /**
- * GET -> { flags: { app, signUps, applications, services } }, each
+ * GET -> { flags: { app, signUps, applications, services, study, tryon } }, each
  * { enabled, message }.
  *
  * Public and served from the cache like the notification stamp, so phones
