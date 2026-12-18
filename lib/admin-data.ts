@@ -1,9 +1,10 @@
 import "server-only"
 
-import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm"
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm"
 
 import { db } from "@/lib/db"
 import { membership, user, type MembershipStatus } from "@/lib/db/schema"
+import { studentAccounts } from "@/lib/roles"
 
 export type StatusFilter = MembershipStatus | "all"
 
@@ -110,7 +111,7 @@ export async function getStats() {
     db
       .select({ n: count() })
       .from(user)
-      .where(sql`coalesce(${user.role}, 'user') <> 'admin'`),
+      .where(studentAccounts()),
   ])
   const status = { pending: 0, approved: 0, rejected: 0 }
   for (const r of byStatus) status[r.status] = r.n

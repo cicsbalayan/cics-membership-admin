@@ -47,6 +47,21 @@ A membership goes `pending` → `approved` or `rejected`. Approving assigns a
 member number (`CICS-2627-0001`) and a QR verify code. A rejected application
 can be fixed and resubmitted from the app; an approved one can be revoked.
 
+### Shared with Project C.L.E.A.R
+
+This database is also the council ledger's. [Project C.L.E.A.R](https://github.com/cicsbalayan/project-clear)
+(https://cics-project-clear.vercel.app) reads and writes `ledger_transaction`,
+`ledger_event`, `ledger_audit_log` and `rate_limit`, defined in
+`lib/db/ledger-schema.ts` and migrated from here (migration 0009). C.L.E.A.R
+has no migrations of its own: change a ledger table here first, migrate, then
+update the mirror in project-clear's `db/schema.ts`.
+
+Accounts are shared too. Console admins (role `admin`) sign in to C.L.E.A.R's
+`/admin` with their console email and password; the sidebar's Council →
+Ledger link opens it. Officers who only keep the books get role `ledger`
+there: they can manage the ledger but can't open this console, and they
+aren't counted or listed as students (`lib/roles.ts`).
+
 ## Notifications
 
 `/dashboard/notifications` sends an announcement or update to **everyone**

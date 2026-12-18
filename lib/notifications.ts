@@ -16,6 +16,7 @@ import {
   type NotificationAudience,
   type NotificationKind,
 } from "@/lib/db/schema"
+import { studentAccounts } from "@/lib/roles"
 
 /** Cache tag for everything derived from the notification table. */
 export const NOTIFICATIONS_TAG = "notifications"
@@ -232,7 +233,7 @@ export async function listStudents() {
     })
     .from(user)
     .leftJoin(membership, eq(membership.userId, user.id))
-    .where(sql`coalesce(${user.role}, 'user') <> 'admin'`)
+    .where(studentAccounts())
     .orderBy(user.name)
 }
 

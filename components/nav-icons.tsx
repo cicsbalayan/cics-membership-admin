@@ -69,6 +69,13 @@ const paths = {
       <path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3a5.5 5.5 0 01-11 0zM12 16v4.5" />
     </>
   ),
+  ledger: (
+    <>
+      <path d="M4.5 5.5A1.5 1.5 0 016 4h12a1.5 1.5 0 011.5 1.5v13A1.5 1.5 0 0118 20H6a1.5 1.5 0 01-1.5-1.5z" />
+      <path d="M8 8.5h8M8 12h8M8 15.5h4.5M15 15.5h1" />
+    </>
+  ),
+  external: <path d="M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14M13.5 5H19v5.5M19 5l-8 8" />,
 } satisfies Record<string, ReactNode>
 
 export type NavIconName = keyof typeof paths

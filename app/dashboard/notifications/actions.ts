@@ -1,10 +1,11 @@
 "use server"
 
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 import { refresh, updateTag } from "next/cache"
 
 import { db } from "@/lib/db"
 import { notification, user } from "@/lib/db/schema"
+import { studentAccounts } from "@/lib/roles"
 import {
   NOTIFICATIONS_TAG,
   createNotification,
@@ -31,7 +32,7 @@ export async function sendNotification(input: SendInput): Promise<SendState> {
       .where(
         and(
           inArray(user.id, parsed.data.recipients),
-          sql`coalesce(${user.role}, 'user') <> 'admin'`
+          studentAccounts()
         )
       )
     recipients = rows.map((r) => r.id)
