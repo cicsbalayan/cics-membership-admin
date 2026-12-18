@@ -28,31 +28,45 @@ const groups: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    label: "Ledger",
+    items: [
+      { href: "/dashboard/ledger", label: "Transactions", icon: "ledger" },
+      { href: "/dashboard/ledger/events", label: "Events", icon: "events" },
+      { href: "/dashboard/ledger/activity", label: "Activity", icon: "activity" },
+    ],
+  },
+  {
     label: "Council",
     items: [
       { href: "/dashboard/flags", label: "Feature flags", icon: "flags" },
       { href: "/dashboard/letters", label: "Letters", icon: "letters" },
       { href: "/dashboard/integrations", label: "Integrations", icon: "integrations" },
+      { href: "/dashboard/admins", label: "Admins", icon: "admins" },
+      { href: "/dashboard/account", label: "My account", icon: "account" },
     ],
   },
 ]
 
 /** Reads the URL, so render it inside <Suspense> with <NavList /> as fallback. */
-export function DashboardNav({ ledgerUrl }: { ledgerUrl?: string | null }) {
-  return <NavList pathname={usePathname()} ledgerUrl={ledgerUrl} />
+export function DashboardNav() {
+  return <NavList pathname={usePathname()} />
 }
 
-/**
- * ledgerUrl: Project C.L.E.A.R's admin, which shares this console's database
- * and accounts. Shown under Council when set.
- */
-export function NavList({
-  pathname,
-  ledgerUrl,
-}: {
-  pathname: string | null
-  ledgerUrl?: string | null
-}) {
+const allHrefs = groups.flatMap((g) => g.items.map((i) => i.href))
+
+/** The item for a path: the longest href it sits under, so /dashboard/ledger/events isn't also Transactions. */
+function activeHref(pathname: string | null) {
+  if (!pathname) return null
+  if (pathname === "/dashboard") return "/dashboard"
+  return (
+    allHrefs
+      .filter((h) => h !== "/dashboard" && (pathname === h || pathname.startsWith(`${h}/`)))
+      .sort((a, b) => b.length - a.length)[0] ?? null
+  )
+}
+
+export function NavList({ pathname }: { pathname: string | null }) {
+  const current = activeHref(pathname)
   return (
     <nav
       aria-label="Admin"
@@ -64,10 +78,7 @@ export function NavList({
             {group.label}
           </p>
           {group.items.map((item) => {
-            const active =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : !!pathname?.startsWith(item.href)
+            const active = item.href === current
             return (
               <Link
                 key={item.href}
@@ -88,20 +99,6 @@ export function NavList({
               </Link>
             )
           })}
-          {group.label === "Council" && ledgerUrl && (
-            <a
-              href={ledgerUrl}
-              target="_blank"
-              rel="noreferrer"
-              title="Project C.L.E.A.R admin: sign in with this console account"
-              className="group flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink"
-            >
-              <NavIcon name="ledger" className="size-[18px] shrink-0 text-faint group-hover:text-muted" />
-              Ledger
-              <NavIcon name="external" className="ml-auto size-3.5 shrink-0 text-faint" />
-              <span className="sr-only">(opens Project C.L.E.A.R)</span>
-            </a>
-          )}
         </div>
       ))}
     </nav>

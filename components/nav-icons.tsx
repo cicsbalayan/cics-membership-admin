@@ -75,7 +75,30 @@ const paths = {
       <path d="M8 8.5h8M8 12h8M8 15.5h4.5M15 15.5h1" />
     </>
   ),
-  external: <path d="M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14M13.5 5H19v5.5M19 5l-8 8" />,
+  admins: (
+    <>
+      <path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.7-7 9-4.1-1.3-7-4.8-7-9V6.3z" />
+      <path d="M9 12l2.2 2.2L15.5 10" />
+    </>
+  ),
+  account: (
+    <>
+      <circle cx="12" cy="8.5" r="3.8" />
+      <path d="M4.5 20c1.2-3.4 4-5.3 7.5-5.3s6.3 1.9 7.5 5.3" />
+    </>
+  ),
+  events: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3v4M16 3v4M3.5 10h17M8 14h2.5M13.5 14H16M8 17h2.5" />
+    </>
+  ),
+  activity: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type NavIconName = keyof typeof paths

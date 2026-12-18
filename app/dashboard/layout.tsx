@@ -5,7 +5,6 @@ import { Suspense } from "react"
 import { DashboardNav, NavList } from "@/components/dashboard-nav"
 import { SignOutButton } from "@/components/sign-out-button"
 import { Skeleton } from "@/components/ui"
-import { clearAdminUrl } from "@/lib/clear-payments"
 import { flagInfo } from "@/lib/flag-info"
 import { getFlags } from "@/lib/flags"
 import { getSession } from "@/lib/session"
@@ -34,8 +33,8 @@ export default function DashboardLayout({
             </span>
           </Link>
         </div>
-        <Suspense fallback={<NavList pathname={null} ledgerUrl={clearAdminUrl()} />}>
-          <DashboardNav ledgerUrl={clearAdminUrl()} />
+        <Suspense fallback={<NavList pathname={null} />}>
+          <DashboardNav />
         </Suspense>
         <div className="hidden px-3 pb-4 lg:mt-auto lg:block">
           <Suspense fallback={<Skeleton className="h-16" />}>

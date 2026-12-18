@@ -51,15 +51,6 @@ export function clearLedgerUrl() {
   return config()?.url ?? null
 }
 
-/**
- * C.L.E.A.R's admin, for the console's Ledger link. It shares this
- * database, so console admins sign in there with the same account.
- */
-export function clearAdminUrl() {
-  const url = process.env.CLEAR_API_URL?.trim().replace(/\/$/, "")
-  return url ? `${url}/admin` : null
-}
-
 export async function paymentsFor(srCode: string): Promise<ClearPayment[]> {
   const cfg = config()
   if (!cfg) throw new ClearError(503, "Payment history isn't available yet. Check back soon.")

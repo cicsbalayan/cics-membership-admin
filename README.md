@@ -47,20 +47,26 @@ A membership goes `pending` → `approved` or `rejected`. Approving assigns a
 member number (`CICS-2627-0001`) and a QR verify code. A rejected application
 can be fixed and resubmitted from the app; an approved one can be revoked.
 
-### Shared with Project C.L.E.A.R
+### The council ledger (Project C.L.E.A.R)
 
-This database is also the council ledger's. [Project C.L.E.A.R](https://github.com/cicsbalayan/project-clear)
-(https://cics-project-clear.vercel.app) reads and writes `ledger_transaction`,
-`ledger_event`, `ledger_audit_log` and `rate_limit`, defined in
-`lib/db/ledger-schema.ts` and migrated from here (migration 0009). C.L.E.A.R
-has no migrations of its own: change a ledger table here first, migrate, then
-update the mirror in project-clear's `db/schema.ts`.
+This console is the only place the council ledger is managed: sidebar →
+Ledger → Transactions, Events and Activity (`app/dashboard/ledger`,
+`lib/ledger/`). Every change is validated on the server (dates inside the
+chosen semester and not in the future, whole centavos, https receipt links)
+and written to `ledger_audit_log` in the same batch, with before and after
+copies.
 
-Accounts are shared too. Console admins (role `admin`) sign in to C.L.E.A.R's
-`/admin` with their console email and password; the sidebar's Council →
-Ledger link opens it. Officers who only keep the books get role `ledger`
-there: they can manage the ledger but can't open this console, and they
-aren't counted or listed as students (`lib/roles.ts`).
+[Project C.L.E.A.R](https://github.com/cicsbalayan/project-clear)
+(https://cics-project-clear.vercel.app) is the public, read-only ledger site.
+It reads `ledger_transaction` and `ledger_event` from this database and has
+no admin of its own (`/admin` there redirects here). The tables are defined in
+`lib/db/ledger-schema.ts` and migrated from here; change a table here first,
+migrate, then update the mirror in project-clear's `db/schema.ts`.
+
+C.L.E.A.R caches what it shows. After each change the console calls its
+`POST /api/v1/revalidate` with `CLEAR_API_URL` and `CLEAR_API_KEY`
+(`lib/ledger/public-sync.ts`), so the public site updates on the next visit;
+if that call fails, its cache still expires within the hour.
 
 ## Notifications
 

@@ -15,12 +15,10 @@ import {
 import { user } from "./schema"
 
 /*
- * Project C.L.E.A.R, the council's public ledger (cicsbalayan/project-clear),
- * reads and writes these tables in this same database. This file owns their
- * migrations; project-clear's db/schema.ts mirrors them without migrating.
- *
- * Who can manage the ledger: users with role "admin" (console admins) and
- * role "ledger" (ledger-only officers, who can't open this console).
+ * The council ledger. Console admins manage it under Ledger in the sidebar
+ * (app/dashboard/ledger). Project C.L.E.A.R (cicsbalayan/project-clear), the
+ * public ledger site, only reads it from this same database: its
+ * db/schema.ts mirrors these tables. This file owns their migrations.
  */
 
 /** Academic year start (Aug–Jul) of a date column. Mirrors project-clear lib/terms.ts. */
@@ -116,11 +114,3 @@ export const ledgerAuditLog = pgTable(
   },
   (t) => [index("ledger_audit_created_idx").on(t.createdAt)]
 )
-
-/** Better Auth sign-in throttling for C.L.E.A.R (storage: "database"). */
-export const rateLimit = pgTable("rate_limit", {
-  id: text("id").primaryKey(),
-  key: text("key").notNull().unique(),
-  count: integer("count").notNull(),
-  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
-})

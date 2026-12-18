@@ -103,15 +103,19 @@ export function StatusBadge({ status }: { status: MembershipStatus }) {
 
 export function Field({
   label,
+  hint,
   children,
 }: {
   label: string
+  /** A line of help under the control. */
+  hint?: ReactNode
   children: ReactNode
 }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-ink">{label}</span>
       {children}
+      {hint && <span className="text-xs text-muted">{hint}</span>}
     </label>
   )
 }
